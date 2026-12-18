@@ -1,0 +1,36 @@
+# Virtual environments and Python cache
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# IDE and editor metadata
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Git and environment files
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Local runtime and backup databases (persisted via mounted volume)
+database.db
+examora.db
+database/*.db
+database/*.db-shm
+database/*.db-wal
+database/*.db-journal
+instance/
+
+# Documentation and container orchestration files
+README.md
+Dockerfile
+compose.yaml
+docker-compose.yml
+.dockerignore

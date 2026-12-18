@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#122a25">
+<title>EXAMORA | Teacher Workspace</title>
+<style>
+:root {
+    color-scheme: light;
+    --ink: #172923;
+    --muted: #64736d;
+    --paper: #f3f6f2;
+    --line: #dce5dd;
+    --green: #17684f;
+    --green-dark: #122a25;
+    --gold: #e8b44e;
+    --red: #a63d35;
+    font-family: "Aptos", "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--paper); color: var(--ink); }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+.topbar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 66px; padding: 0 25px; background: var(--green-dark); color: white; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 800; letter-spacing: 1.5px; }
+.brand-mark { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 9px; background: var(--gold); color: var(--green-dark); font: 20px Georgia, serif; }
+.topbar-right { display: flex; align-items: center; gap: 15px; }
+.role-label { color: #b7c8be; font-size: 12px; }
+.logout { padding: 8px 11px; border: 1px solid #53675e; border-radius: 5px; background: transparent; color: white; font-size: 12px; text-decoration: none; }
+.logout:hover { border-color: var(--gold); color: var(--gold); }
+.layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); min-height: calc(100vh - 66px); }
+aside { padding: 24px 14px; border-right: 1px solid var(--line); background: white; }
+.nav-label { margin: 0 10px 12px; color: #84928a; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
+.nav { display: grid; gap: 4px; }
+.nav button, .nav .nav-link { display: block; width: 100%; padding: 10px 11px; border: 0; border-radius: 6px; background: transparent; color: #465850; text-align: left; font: 700 11px "Aptos Display", "Trebuchet MS", "Segoe UI", sans-serif; letter-spacing: .045em; text-decoration: none; text-transform: uppercase; }
+.nav button:hover, .nav .nav-link:hover { background: #f4f7f4; color: var(--green); }
+.nav button[aria-current="page"] { background: #e8f1eb; color: var(--green); font-weight: 800; }
+main { width: min(1320px, 100%); min-width: 0; margin: 0 auto; padding: 36px clamp(18px, 4vw, 52px) 60px; }
+.heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
+.eyebrow { margin: 0 0 8px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
+h1 { margin: 0; font: 750 39px/1.1 "Aptos Display", "Aptos", "Segoe UI", sans-serif; letter-spacing: .035em; }
+.intro { margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.primary { padding: 10px 14px; border: 0; border-radius: 6px; background: var(--green); color: white; font-size: 12px; font-weight: 700; }
+.primary:hover { background: #10513f; }
+.secondary { padding: 9px 13px; border: 1px solid var(--line); border-radius: 6px; background: white; color: var(--ink); }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; padding: 14px; }
+.search { width: min(300px, 50vw); padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; outline: none; background: white; }
+.search:focus, input:focus, select:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px #17684f1a; outline: none; }
+.panel { overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: white; box-shadow: 0 10px 35px #18372a0a; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th { padding: 13px 15px; background: #f8faf8; color: var(--muted); font-size: 10px; letter-spacing: .8px; text-transform: uppercase; white-space: nowrap; }
+td { max-width: 360px; padding: 13px 15px; border-top: 1px solid #edf1ed; font-size: 12px; overflow-wrap: anywhere; }
+td:first-child { font-weight: 700; }
+.actions { display: flex; justify-content: flex-end; gap: 6px; white-space: nowrap; }
+.row-button { padding: 6px 9px; border: 1px solid var(--line); border-radius: 5px; background: white; color: var(--ink); font-size: 11px; }
+.row-button:hover { border-color: var(--green); color: var(--green); }
+.row-button.delete:hover { border-color: var(--red); color: var(--red); }
+.empty { padding: 38px 20px; color: var(--muted); text-align: center; }
+.notice { display: none; margin: 0 0 15px; padding: 11px 13px; border-radius: 6px; font-size: 12px; }
+.notice.show { display: block; }
+.notice.error { background: #fae9e6; color: var(--red); }
+.notice.success { background: #e8f1eb; color: var(--green); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.stat { padding: 17px 18px; border: 1px solid var(--line); border-radius: 9px; background: white; }
+.stat span { color: var(--muted); font-size: 11px; font-weight: 700; }
+.stat strong { display: block; margin-top: 7px; color: var(--green-dark); font: 750 29px "Aptos Display", "Aptos", "Segoe UI", sans-serif; }
+.form-dialog { width: min(590px, calc(100% - 28px)); max-height: 90vh; overflow-y: auto; padding: 0; border: 0; border-radius: 10px; box-shadow: 0 25px 90px #102b2580; }
+.form-dialog::backdrop { background: #102b2580; backdrop-filter: blur(2px); }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+.dialog-head h2 { margin: 0; font: 700 22px "Aptos Display", "Aptos", "Segoe UI", sans-serif; }
+.close { border: 0; background: transparent; color: var(--muted); font-size: 24px; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; padding: 20px 22px; }
+.field { display: grid; align-content: start; gap: 6px; }
+.field.wide { grid-column: 1 / -1; }
+.field label { color: var(--muted); font-size: 11px; font-weight: 700; }
+.field input, .field select, .field textarea { min-width: 0; padding: 10px 11px; border: 1px solid var(--line); border-radius: 5px; background: white; text-transform: none; }
+.field textarea { min-height: 85px; resize: vertical; }
+.hint { grid-column: 1 / -1; margin: -3px 0 0; color: var(--muted); font-size: 10px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 9px; grid-column: 1 / -1; padding-top: 5px; }
+.profile-form { display: grid; gap: 13px; padding: 21px; }
+.profile-form label { display: grid; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.profile-form input { padding: 10px; border: 1px solid var(--line); border-radius: 6px; }
+.check-row { display: flex !important; align-items: center; gap: 8px !important; }
+.check-row input { width: auto; }
+.profile-help { color: var(--muted); font-size: 11px; line-height: 1.6; }
+@media (max-width: 850px) {
+    .layout { grid-template-columns: 205px minmax(0, 1fr); }
+    aside { position: sticky; top: 66px; z-index: 2; align-self: start; height: calc(100vh - 66px); overflow-y: auto; padding: 20px 10px; }
+    .nav { gap: 3px; }
+    .nav button { padding: 9px 8px; font-size: 11px; }
+    main { padding: 27px 18px 50px; }
+}
+@media (max-width: 620px) {
+    .topbar { padding: 0 15px; }
+    .role-label { display: none; }
+    .heading { align-items: start; flex-direction: column; }
+    h1 { font-size: 30px; }
+    .form { grid-template-columns: 1fr; }
+    .field.wide, .hint, .form-actions { grid-column: auto; }
+    main { padding: 23px 12px 40px; }
+}
+@media (max-width: 460px) {
+    .layout { grid-template-columns: 155px minmax(0, 1fr); }
+    aside { padding: 16px 7px; }
+    .nav-label { margin-left: 7px; font-size: 9px; }
+    .nav button { font-size: 10px; line-height: 1.35; }
+    .cards { grid-template-columns: 1fr; }
+}
+</style>
+<link rel="stylesheet" href="/static/dark-mode.css">
+<script src="/static/dark-mode.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">E</span> EXAMORA</div>
+    <div class="topbar-right">
+        <span class="role-label" id="teacherLabel">TEACHER WORKSPACE</span>
+        <button class="logout" id="logoutButton" type="button">SIGN OUT</button>
+    </div>
+</header>
+<div class="layout">
+    <aside aria-label="Teacher navigation">
+        <p class="nav-label">Teaching workspace</p>
+        <nav class="nav" id="teacherNav">
+            <button type="button" data-page="dashboard" aria-current="page">Dashboard</button>
+            <button type="button" data-page="students">My students</button>
+            <button type="button" data-page="curriculum">My subjects</button>
+            <button type="button" data-page="assignments">Assignments</button>
+            <button type="button" data-page="exams">Examinations</button>
+            <button type="button" data-page="marks">Marks</button>
+            <button type="button" data-page="materials">Study materials</button>
+            <button type="button" data-page="timetable">My timetable</button>
+            <button type="button" data-page="messages">Messages</button>
+            <a class="nav-link" href="/attendance.html">Attendance</a>
+            <button type="button" data-page="leave">Leave requests</button>
+            <button type="button" data-page="profile">Profile &amp; settings</button>
+        </nav>
+    </aside>
+    <main>
+        <section class="heading">
+            <div><p class="eyebrow">Teacher workspace</p><h1 id="pageTitle">Dashboard</h1><p class="intro" id="pageIntro">Your classes, tasks, and student updates in one place.</p></div>
+            <button class="primary" id="addButton" type="button" hidden>Add record</button>
+        </section>
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
+        <div id="pageContent"></div>
+    </main>
+</div>
+<dialog class="form-dialog" id="recordDialog">
+    <div class="dialog-head"><h2 id="dialogTitle">Add record</h2><button class="close" id="closeDialog" type="button" aria-label="Close">&times;</button></div>
+    <form class="form" id="recordForm"></form>
+</dialog>
+<script>
+const state = { page: "dashboard", records: [], students: [], exams: [], programs: [], editingId: null, profile: null };
+const content = document.getElementById("pageContent");
+const notice = document.getElementById("notice");
+const dialog = document.getElementById("recordDialog");
+const form = document.getElementById("recordForm");
+
+const pages = {
+    dashboard: ["Dashboard", "Your classes, tasks, and student updates in one place."],
+    students: ["My students", "Manage student accounts in your assigned faculty."],
+    curriculum: ["My subjects", "View your assigned subjects across semesters in your faculty."],
+    assignments: ["Assignments", "Create and track assignments for your assigned subjects."],
+    exams: ["Examinations", "View upcoming examinations and registration activity."],
+    marks: ["Marks", "Record and review marks for your assigned subject."],
+    materials: ["Study materials", "Share useful course resources for your assigned subject."],
+    timetable: ["My timetable", "View the faculty and semester schedule for your assigned classes."],
+    messages: ["Messages", "Read student messages and send replies."],
+    notifications: ["Notifications", "Updates published by EXAMORA administration."],
+    leave: ["Leave requests", "Submit leave requests and track their approval status."],
+    profile: ["Profile & settings", "Update your teacher details and notification preference."]
+};
+
+const modules = {
+    students: {
+        endpoint: "/api/teacher/students", id: "student_id", addLabel: "Add student",
+        columns: [["Student", "name"], ["Student ID", "student_id"], ["Email", "email"], ["Faculty", "course"]],
+        create: [["name", "Full name", "text", true], ["email", "Email", "email"], ["course", "Faculty", "lookup", true, "programs"], ["password", "Temporary password", "password", true]],
+        edit: [["name", "Full name", "text", true], ["email", "Email", "email"], ["course", "Faculty", "lookup", true, "programs"], ["password", "New password (optional)", "password"]]
+    },
+    curriculum: {
+        endpoint: "/api/teacher/curriculum", id: "subject", addLabel: null, readOnly: true,
+        columns: [["Semester", "semester_label"], ["Course code", "course_code"], ["Subject", "subject"], ["Teacher", "professor"]]
+    },
+    assignments: {
+        endpoint: "/api/teacher/assignments", id: "id", addLabel: "Create assignment",
+        columns: [["Assignment", "title"], ["Subject", "subject"], ["Due date", "due_date"], ["Instructions", "description"]],
+        create: [["title", "Assignment title", "text", true], ["subject", "Subject", "lookup", true, "subjects"], ["due_date", "Due date", "date", true], ["description", "Instructions", "textarea"]],
+        edit: [["title", "Assignment title", "text", true], ["subject", "Subject", "lookup", true, "subjects"], ["due_date", "Due date", "date", true], ["description", "Instructions", "textarea"]]
+    },
+    exams: {
+        endpoint: "/api/teacher/exams", id: "code", addLabel: null, readOnly: true,
+        columns: [["Exam", row => `${row.name} · ${row.code}`], ["Date", "exam_date"], ["Time", "exam_time"], ["Location", "location"], ["Registrations", "registrants"]]
+    },
+    marks: {
+        endpoint: "/api/teacher/results", id: "id", addLabel: "Record mark",
+        columns: [["Student", "student_name"], ["Student ID", "student_id"], ["Exam", row => `${row.exam_name} · ${row.exam_code}`], ["Mark", row => `${row.score} / 100`], ["Grade", "grade"], ["Remarks", "remarks"]],
+        create: [["student_id", "Student", "lookup", true, "students"], ["exam_code", "Examination", "lookup", true, "exams"], ["score", "Mark (0-100)", "number", true], ["remarks", "Remarks", "textarea"]],
+        edit: [["score", "Mark (0-100)", "number", true], ["remarks", "Remarks", "textarea"]]
+    },
+    materials: {
+        endpoint: "/api/teacher/materials", id: "id", addLabel: "Add material",
+        columns: [["Material", "title"], ["Subject", "subject"], ["Description", "description"], ["Resource link", "link"]],
+        create: [["title", "Title", "text", true], ["subject", "Subject", "lookup", true, "subjects"], ["description", "Description", "textarea"], ["link", "Resource URL", "url"]],
+        edit: [["title", "Title", "text", true], ["subject", "Subject", "lookup", true, "subjects"], ["description", "Description", "textarea"], ["link", "Resource URL", "url"]]
+    },
+    timetable: {
+        endpoint: "/api/teacher/timetable", id: "id", addLabel: "Add timetable",
+        columns: [["Faculty", "program"], ["Semester", row => row.semester ? `Semester ${row.semester}` : "—"], ["Day", "day"], ["Time", row => `${row.start_time}–${row.end_time}`], ["Subject", "subject"], ["Teacher", "teacher"], ["Room", "room"]],
+        create: [["semester", "Semester", "lookup", true, "semesters"], ["day", "Day", "select", true, "weekdays"], ["start_time", "Start time", "time", true], ["end_time", "End time", "time", true], ["subject", "Subject", "lookup", true, "timetable-subjects"], ["room", "Room", "text", true]],
+        edit: [["semester", "Semester", "lookup", true, "semesters"], ["day", "Day", "select", true, "weekdays"], ["start_time", "Start time", "time", true], ["end_time", "End time", "time", true], ["subject", "Subject", "lookup", true, "timetable-subjects"], ["room", "Room", "text", true]]
+    },
+    messages: {
+        endpoint: "/api/teacher/messages", id: "id", addLabel: null, readOnly: true,
+        columns: [["Student", row => `${row.student_name} · ${row.student_id}`], ["Subject", "subject"], ["Message", "message"], ["Reply", row => row.reply || "Awaiting reply"], ["Received", "created_at"]]
+    },
+    notifications: {
+        endpoint: "/api/announcements", id: "id", addLabel: null, readOnly: true,
+        columns: [["Update", "title"], ["Message", "message"], ["Audience", "audience"], ["Published", "created_at"]]
+    },
+    leave: {
+        endpoint: "/api/teacher/leave-requests", id: "id", addLabel: "Request leave", readOnly: true,
+        columns: [["From", "start_date"], ["To", "end_date"], ["Reason", "reason"], ["Status", "status"], ["Submitted", "created_at"]],
+        create: [["start_date", "Start date", "date", true], ["end_date", "End date", "date", true], ["reason", "Reason", "textarea", true]]
+    }
+};
+
+async function requestJson(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+    });
+    const result = await response.json();
+    if (response.status === 401 || response.status === 403) {
+        window.location.href = "/login";
+        throw new Error("Please sign in as a teacher.");
+    }
+    if (!response.ok) throw new Error(result.message || "The request could not be completed.");
+    return result;
+}
+
+function showNotice(message, type = "success") {
+    notice.textContent = message;
+    notice.className = `notice show ${type}`;
+}
+
+function setPage(page) {
+    state.page = page;
+    document.querySelectorAll("#teacherNav button[data-page]").forEach(button => {
+        if (button.dataset.page === page) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+    });
+    document.getElementById("pageTitle").textContent = pages[page][0];
+    document.getElementById("pageIntro").textContent = pages[page][1];
+    document.getElementById("addButton").hidden = !modules[page]?.addLabel;
+    document.getElementById("addButton").textContent = modules[page]?.addLabel || "";
+    notice.className = "notice";
+    loadPage(page);
+}
+
+function statCard(label, value) {
+    const card = document.createElement("article");
+    card.className = "stat";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const amount = document.createElement("strong");
+    amount.textContent = value;
+    card.append(name, amount);
+    return card;
+}
+
+function valueFor(record, column) {
+    const value = typeof column[1] === "function" ? column[1](record) : record[column[1]];
+    return value === undefined || value === null || value === "" ? "—" : String(value);
+}
+
+function renderTable(page, records) {
+    const config = modules[page];
+    const panel = document.createElement("section");
+    panel.className = "panel";
+    const toolbar = document.createElement("div");
+    toolbar.className = "toolbar";
+    const search = document.createElement("input");
+    search.type = "search";
+    search.className = "search";
+    search.placeholder = "Filter records...";
+    search.setAttribute("aria-label", "Filter records");
+    const count = document.createElement("span");
+    count.style.color = "var(--muted)";
+    count.style.fontSize = "11px";
+    toolbar.append(search, count);
+    const tableWrap = document.createElement("div");
+    tableWrap.className = "table-wrap";
+    const table = document.createElement("table");
+    const head = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    config.columns.forEach(column => {
+        const cell = document.createElement("th");
+        cell.textContent = column[0];
+        headRow.append(cell);
+    });
+    const supportsActions = !config.readOnly || page === "messages";
+    if (supportsActions) {
+        const cell = document.createElement("th");
+        cell.textContent = "Actions";
+        headRow.append(cell);
+    }
+    head.append(headRow);
+    const body = document.createElement("tbody");
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No records found.";
+    function draw() {
+        const query = search.value.trim().toLowerCase();
+        const filtered = records.filter(record =>
+            config.columns.some(column => valueFor(record, column).toLowerCase().includes(query))
+        );
+        body.replaceChildren();
+        count.textContent = `${filtered.length} RECORD${filtered.length === 1 ? "" : "S"}`;
+        empty.hidden = filtered.length !== 0;
+        filtered.forEach(record => {
+            const row = document.createElement("tr");
+            config.columns.forEach(column => {
+                const cell = document.createElement("td");
+                cell.textContent = valueFor(record, column);
+                row.append(cell);
+            });
+            if (supportsActions) {
+                const actionCell = document.createElement("td");
+                const actions = document.createElement("div");
+                actions.className = "actions";
+                if (!config.readOnly) {
+                    const edit = document.createElement("button");
+                    edit.type = "button";
+                    edit.className = "row-button";
+                    edit.textContent = page === "students" ? "Reset password" : "Edit";
+                    edit.addEventListener("click", () => openDialog(page, record));
+                    actions.append(edit);
+                }
+                if (page === "messages") {
+                    const reply = document.createElement("button");
+                    reply.type = "button";
+                    reply.className = "row-button";
+                    reply.textContent = record.reply ? "Replied" : "Reply";
+                    reply.disabled = Boolean(record.reply);
+                    reply.addEventListener("click", () => openReplyDialog(record));
+                    actions.append(reply);
+                } else if (config.delete !== false && !config.readOnly) {
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "row-button delete";
+                    remove.textContent = "Delete";
+                    remove.addEventListener("click", () => deleteRecord(page, record));
+                    actions.append(remove);
+                }
+                actionCell.append(actions);
+                row.append(actionCell);
+            }
+            body.append(row);
+        });
+    }
+    search.addEventListener("input", draw);
+    draw();
+    table.append(head, body);
+    tableWrap.append(table);
+    panel.append(toolbar, tableWrap, empty);
+    content.replaceChildren(panel);
+}
+
+function addField(field, record, editing) {
+    const [key, label, type, required, source] = field;
+    const wrapper = document.createElement("div");
+    wrapper.className = `field${["textarea", "lookup"].includes(type) ? " wide" : ""}`;
+    const labelElement = document.createElement("label");
+    const id = `teacher-field-${key}`;
+    labelElement.htmlFor = id;
+    labelElement.textContent = label;
+    let input;
+    if (type === "textarea") {
+        input = document.createElement("textarea");
+    } else if (type === "lookup") {
+        input = document.createElement("select");
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Choose...";
+        input.append(placeholder);
+        const options = source === "students"
+            ? state.students.map(item => [item.student_id, `${item.name} (${item.student_id})`])
+            : source === "programs"
+                ? state.programs.map(item => [item, item])
+                : source === "subjects"
+                    ? (state.profile?.subject ? [[state.profile.subject, state.profile.subject]] : [])
+                    : source === "timetable-subjects"
+                        ? (state.profile?.assigned_subjects || []).map(subject => [subject, subject])
+                        : source === "semesters"
+                            ? [1, 2, 3, 4].map(semester => [String(semester), `Semester ${semester}`])
+                            : state.exams.map(item => [item.code, `${item.name} (${item.code})`]);
+        options.forEach(([value, name]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = name;
+            input.append(option);
+        });
+    } else if (type === "select") {
+        input = document.createElement("select");
+        const days = source === "weekdays"
+            ? ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+            : ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+        days.forEach(day => {
+            const option = document.createElement("option");
+            option.value = day;
+            option.textContent = day;
+            input.append(option);
+        });
+    } else {
+        input = document.createElement("input");
+        input.type = type;
+    }
+    input.id = id;
+    input.name = key;
+    const recordValue = editing ? (record?.[key] ?? "") : "";
+    if (type === "lookup" && source === "programs" && editing) {
+        const selected = Array.from(input.options).find(option =>
+            option.value.trim().toLocaleLowerCase() === String(recordValue).trim().toLocaleLowerCase()
+        );
+        input.value = selected ? selected.value : "";
+    } else {
+        input.value = recordValue;
+    }
+    input.required = Boolean(required && (!editing || type !== "password"));
+    if (type === "password") {
+        input.minLength = 8;
+        input.autocomplete = "new-password";
+        if (editing) input.placeholder = "Leave blank to keep existing password";
+    }
+    if (type === "number") {
+        input.min = "0";
+        input.max = "100";
+        input.step = "0.1";
+    }
+    wrapper.append(labelElement, input);
+    form.append(wrapper);
+}
+
+async function openDialog(page, record = null) {
+    const config = modules[page];
+    if (page === "assignments" || page === "materials" || page === "timetable") {
+        try {
+            state.profile = await requestJson("/api/teacher/profile");
+            if (page === "timetable" && !state.profile.faculty) {
+                showNotice("Your faculty could not be determined. Contact school staff.", "error");
+                return;
+            }
+            if (page === "timetable" && !state.profile.assigned_subjects?.length) {
+                showNotice("No subjects are assigned to your teacher account yet.", "error");
+                return;
+            }
+            if (page !== "timetable" && !state.profile.subject) {
+                showNotice("No subject is assigned to your teacher account yet.", "error");
+                return;
+            }
+        } catch (error) {
+            showNotice(error.message, "error");
+            return;
+        }
+    }
+    if (page === "students") {
+        try {
+            state.profile = await requestJson("/api/teacher/profile");
+            if (!state.profile.faculty) {
+                showNotice("Your faculty could not be determined. Contact school staff.", "error");
+                return;
+            }
+            state.programs = [state.profile.faculty];
+        } catch (error) {
+            showNotice(error.message, "error");
+            return;
+        }
+    }
+    if (page === "marks" && (!state.students.length || !state.exams.length)) {
+        try {
+            [state.students, state.exams] = await Promise.all([
+                requestJson("/api/teacher/students"), requestJson("/api/teacher/exams")
+            ]);
+        } catch (error) {
+            showNotice(error.message, "error");
+            return;
+        }
+    }
+    state.editingId = record ? record[config.id] : null;
+    form.replaceChildren();
+    (record ? config.edit : config.create).forEach(field => addField(field, record, Boolean(record)));
+    if (page === "marks") {
+        const gradeField = document.createElement("div");
+        gradeField.className = "field";
+        const gradeLabel = document.createElement("label");
+        gradeLabel.htmlFor = "teacher-field-grade-preview";
+        gradeLabel.textContent = "Calculated grade";
+        const gradeInput = document.createElement("input");
+        gradeInput.id = "teacher-field-grade-preview";
+        gradeInput.readOnly = true;
+        const markInput = document.getElementById("teacher-field-score");
+        const updatePreview = () => {
+            const score = Number(markInput.value);
+            gradeInput.value = markInput.value !== "" && score >= 0 && score <= 100
+                ? (score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F")
+                : "";
+        };
+        markInput.addEventListener("input", updatePreview);
+        updatePreview();
+        gradeField.append(gradeLabel, gradeInput);
+        form.append(gradeField);
+    }
+    if (record && page === "students") state.editingId = record.student_id;
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = record && page === "students"
+        ? `You can manage students in ${state.profile.faculty} only. Leave the password empty to keep the current password.`
+        : page === "students"
+            ? `You can add students in ${state.profile.faculty} only. Student ID is generated automatically.`
+            : "";
+    form.append(hint);
+    const actions = document.createElement("div");
+    actions.className = "form-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "secondary";
+    cancel.textContent = "Cancel";
+    cancel.addEventListener("click", () => dialog.close());
+    const save = document.createElement("button");
+    save.type = "submit";
+    save.className = "primary";
+    save.textContent = record ? "Save changes" : page === "marks" ? "Save mark" : "Create";
+    actions.append(cancel, save);
+    form.append(actions);
+    document.getElementById("dialogTitle").textContent = record ? `Edit ${pages[page][0]}` : config.addLabel;
+    dialog.showModal();
+}
+
+function openReplyDialog(record) {
+    state.page = "messages";
+    state.editingId = record.id;
+    form.replaceChildren();
+    const field = document.createElement("div");
+    field.className = "field wide";
+    const label = document.createElement("label");
+    label.htmlFor = "teacher-reply";
+    label.textContent = `Reply to ${record.student_name}`;
+    const textarea = document.createElement("textarea");
+    textarea.id = "teacher-reply";
+    textarea.name = "reply";
+    textarea.required = true;
+    textarea.maxLength = 2000;
+    textarea.placeholder = "Write a response...";
+    field.append(label, textarea);
+    form.append(field);
+    const actions = document.createElement("div");
+    actions.className = "form-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "secondary";
+    cancel.textContent = "Cancel";
+    cancel.addEventListener("click", () => dialog.close());
+    const send = document.createElement("button");
+    send.type = "submit";
+    send.className = "primary";
+    send.textContent = "Send reply";
+    actions.append(cancel, send);
+    form.append(actions);
+    document.getElementById("dialogTitle").textContent = "Reply to student";
+    dialog.showModal();
+}
+
+async function loadTable(page) {
+    const config = modules[page];
+    state.records = await requestJson(config.endpoint);
+    renderTable(page, state.records);
+}
+
+async function renderProfile() {
+    const profile = await requestJson("/api/teacher/profile");
+    state.profile = profile;
+    document.getElementById("teacherLabel").textContent = `${profile.name} · TEACHER WORKSPACE`;
+    const panel = document.createElement("section");
+    panel.className = "panel";
+    const profileForm = document.createElement("form");
+    profileForm.className = "profile-form";
+    const addInput = (key, label, type, value, disabled = false) => {
+        const field = document.createElement("label");
+        field.textContent = label;
+        const input = document.createElement("input");
+        input.name = key;
+        input.type = type;
+        input.value = value || "";
+        input.disabled = disabled;
+        if (type === "password") {
+            input.minLength = 8;
+            input.autocomplete = "new-password";
+            input.placeholder = "Leave blank to keep current password";
+        }
+        field.append(input);
+        profileForm.append(field);
+    };
+    addInput("username", "Username", "text", profile.username, true);
+    addInput("name", "Full name", "text", profile.name);
+    addInput("email", "Email", "email", profile.email);
+    addInput("subject", "Teaching subject", "text", profile.subject);
+    if (profile.password_change_allowed) addInput("password", "New password (optional)", "password", "");
+    const notificationLabel = document.createElement("label");
+    notificationLabel.className = "check-row";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = profile.notifications_enabled;
+    checkbox.name = "notifications_enabled";
+    notificationLabel.append(checkbox, document.createTextNode("Receive school notification updates"));
+    profileForm.append(notificationLabel);
+    if (!profile.password_change_allowed) {
+        const help = document.createElement("p");
+        help.className = "profile-help";
+        help.textContent = "This teacher account is configured by the server; ask an administrator to change its password.";
+        profileForm.append(help);
+    }
+    const button = document.createElement("button");
+    button.type = "submit";
+    button.className = "primary";
+    button.textContent = "Save profile and settings";
+    profileForm.append(button);
+    profileForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(profileForm));
+        data.notifications_enabled = checkbox.checked;
+        try {
+            const result = await requestJson("/api/teacher/profile", {
+                method: "PUT", body: JSON.stringify(data)
+            });
+            showNotice(result.message);
+            await renderProfile();
+        } catch (error) {
+            showNotice(error.message, "error");
+        }
+    });
+    panel.append(profileForm);
+    content.replaceChildren(panel);
+}
+
+async function renderDashboardPage() {
+    const [metrics, profile] = await Promise.all([
+        requestJson("/api/teacher/overview"),
+        requestJson("/api/teacher/profile")
+    ]);
+    state.profile = profile;
+    document.getElementById("teacherLabel").textContent = `${profile.name} · TEACHER WORKSPACE`;
+    const cards = document.createElement("section");
+    cards.className = "cards";
+    [
+        ["My students", metrics.students], ["Assignments", metrics.assignments],
+        ["Examinations", metrics.exams], ["Marks recorded", metrics.marks],
+        ["Unread messages", metrics.messages], ["Leave requests pending", metrics.pending_leave]
+    ].forEach(([label, value]) => cards.append(statCard(label, value)));
+    content.replaceChildren(cards);
+}
+
+async function loadPage(page) {
+    content.replaceChildren();
+    try {
+        if (page === "dashboard") await renderDashboardPage();
+        else if (modules[page]) {
+            await loadTable(page);
+            if (page === "marks") {
+                [state.students, state.exams] = await Promise.all([
+                    requestJson("/api/teacher/students"), requestJson("/api/teacher/exams")
+                ]);
+            }
+        } else if (page === "profile") await renderProfile();
+    } catch (error) {
+        if (error.message.includes("Please sign in as a teacher")) return;
+        showNotice(error.message, "error");
+    }
+}
+
+async function deleteRecord(page, record) {
+    const config = modules[page];
+    const message = page === "students"
+        ? `Delete ${record.name} (${record.student_id})? Related registrations, attendance, results, and feedback will also be deleted.`
+        : "Delete this record?";
+    if (!window.confirm(message)) return;
+    try {
+        const result = await requestJson(`${config.endpoint}/${encodeURIComponent(record[config.id])}`, { method: "DELETE" });
+        showNotice(result.message);
+        await loadPage(page);
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+}
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    const editing = state.editingId !== null;
+    const url = state.page === "messages"
+        ? `/api/teacher/messages/${encodeURIComponent(state.editingId)}`
+        : editing
+            ? `${modules[state.page].endpoint}/${encodeURIComponent(state.editingId)}`
+            : modules[state.page].endpoint;
+    try {
+        const result = await requestJson(url, {
+            method: state.page === "messages" ? "PUT" : editing ? "PUT" : "POST",
+            body: JSON.stringify(data)
+        });
+        dialog.close();
+        const noticeMessage = result.credentials
+            ? `${result.message} Student ID: ${result.credentials.student_id} · Password: ${result.credentials.password}`
+            : result.message;
+        showNotice(noticeMessage, "success");
+        await loadPage(state.page);
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+});
+
+document.getElementById("teacherNav").addEventListener("click", event => {
+    const button = event.target.closest("button[data-page]");
+    if (button) setPage(button.dataset.page);
+});
+document.getElementById("addButton").addEventListener("click", () => openDialog(state.page));
+document.getElementById("closeDialog").addEventListener("click", () => dialog.close());
+document.getElementById("logoutButton").addEventListener("click", async () => {
+    try {
+        await requestJson("/api/logout", { method: "POST" });
+        window.location.href = "/login";
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+});
+
+if (window.location.protocol === "file:") {
+    window.location.replace("http://127.0.0.1:5000/teacher");
+} else {
+    setPage("dashboard");
+}
+</script>
+</body>
+</html>

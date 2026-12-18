@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EXAMORA | Study Materials</title>
+  <link rel="stylesheet" href="/student_pages.css">
+  <script src="/student_pages.js" defer></script>
+<link rel="stylesheet" href="/static/dark-mode.css">
+<script src="/static/dark-mode.js"></script>
+</head>
+<body data-student-page="materials">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon">🎓</span><span>EXAMORA</span></div>
+      <nav class="nav" aria-label="Student navigation">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/available_exam.html">Available exams</a>
+        <a href="/registrations.html">My registrations</a>
+        <a href="/assignments.html">Assignments</a>
+        <a href="/results.html">Results</a>
+        <a class="active" href="/studymaterials.html" aria-current="page">Study materials</a>
+        <a href="/events.html">Events</a>
+        <a href="/attendance.html">Attendance</a>
+        <a href="/curriculum">Curriculum</a>
+        <a href="/timetable">Timetable</a>
+        <a href="/messages_chat.html">Messages / chat</a>
+        <a href="/complaints_support.html">Complaints &amp; support</a>
+        <a href="/accountsettings.html">Account settings</a>
+        <a href="/feedback">Feedback</a>
+        <button id="logoutButton" type="button">Sign out</button>
+      </nav>
+      <div class="sidebar-note">Student Exam Registration</div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">Student workspace</div>
+          <h1>Study Materials</h1>
+          <p class="subtitle">Open learning materials shared by your teachers.</p>
+        </div>
+        <div class="user">
+          <div class="avatar" id="avatar">ST</div>
+          <div class="user-name"><strong id="userLabel">Student</strong><div class="muted">Student account</div></div>
+        </div>
+      </header>
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      <section class="panel">
+        <div class="panel-head"><h2>Study materials shared by teachers</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Material</th><th>Subject</th><th>Description</th><th>Teacher</th><th>Resource link</th></tr></thead>
+            <tbody id="materialRows"><tr><td class="empty" colspan="5">Loading study materials…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="hint">Use the resource links to open materials shared by your teachers.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

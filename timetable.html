@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXAMORA - Class Timetable</title>
+<link rel="stylesheet" href="/student_pages.css">
+<script src="/student_pages.js" defer></script>
+<link rel="stylesheet" href="/static/dark-mode.css">
+<script src="/static/dark-mode.js"></script>
+</head>
+
+<body data-student-page="timetable">
+<div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon">🎓</span><span>EXAMORA</span></div>
+      <nav class="nav" aria-label="Student navigation">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/available_exam.html">Available exams</a>
+        <a href="/registrations.html">My registrations</a>
+        <a href="/assignments.html">Assignments</a>
+        <a href="/results.html">Results</a>
+        <a href="/studymaterials.html">Study materials</a>
+        <a href="/events.html">Events</a>
+        <a href="/attendance.html">Attendance</a>
+        <a href="/curriculum">Curriculum</a>
+        <a class="active" href="/timetable" aria-current="page">Timetable</a>
+        <a href="/messages_chat.html">Messages / chat</a>
+        <a href="/complaints_support.html">Complaints &amp; support</a>
+        <a href="/accountsettings.html">Account settings</a>
+        <a href="/feedback">Feedback</a>
+        <button id="logoutButton" type="button">Sign out</button>
+      </nav>
+      <div class="sidebar-note">Student Exam Registration</div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div><div class="eyebrow">Student workspace</div><h1>Class Timetable</h1><p class="subtitle">View your faculty subjects, teacher names, and configured weekly classes.</p></div>
+        <div class="user"><div class="avatar" id="avatar">ST</div><div class="user-name"><strong id="userLabel">Student</strong><div class="muted">Student account</div></div></div>
+      </header>
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+    <section class="panel timetable-overview">
+        <div class="panel-head">
+            <div>
+                <h2>Semester overview</h2>
+                <p class="course-teacher">Choose a semester to view its subjects and weekly classes.</p>
+            </div>
+        </div>
+        <div class="semester-tabs" id="semesterTabs" role="tablist" aria-label="Select semester"></div>
+        <div class="semester-summary" id="semesterSummary" aria-live="polite"></div>
+        <div class="course-grid" id="courseCards" role="tabpanel"></div>
+    </section>
+
+    <section class="panel timetable-schedule">
+
+        <div class="panel-head">
+            <div>
+                <h2 id="weeklyTitle">Semester 1 weekly schedule</h2>
+                <p class="course-teacher">Published class times, teachers, and rooms for the selected semester.</p>
+            </div>
+
+            <button class="primary no-print"
+                onclick="window.print()">
+                🖨️ Print Timetable
+            </button>
+        </div>
+
+        <div class="filters no-print">
+
+            <select id="dayFilter">
+                <option value="all">All Days</option>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+            </select>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Time</th>
+                        <th>Subject</th>
+                        <th>Teacher</th>
+                        <th>Classroom</th>
+                        
+                    </tr>
+                </thead>
+
+                <tbody id="timetableRows"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="info">
+            <strong>📌 Timetable Information</strong><br>
+            Weekly day, time, and room details appear here when staff configure class schedules. Subjects without a published schedule are still listed above.
+        </div>
+
+    </section>
+
+    </main>
+</div>
+
+<script>
+let timetable = [];
+let facultySubjects = [];
+let selectedSemester = 1;
+const dayOrder = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[char]);
+}
+function normalizeSubject(value) {
+  return String(value).trim().replace(/\s+/g, ' ').toLowerCase();
+}
+function subjectMatches(classSubject, courseSubject) {
+  const actual = normalizeSubject(classSubject);
+  const expected = normalizeSubject(courseSubject);
+  return actual === expected || actual.startsWith(expected + ' ');
+}
+function classesForSemester(semester) {
+  const courses = facultySubjects.filter(item => Number(item.semester) === semester);
+  return timetable.filter(item =>
+    (!item.semester || Number(item.semester) === semester)
+      && courses.some(course => subjectMatches(item.subject, course.subject))
+  );
+}
+function renderSemesterTabs() {
+  document.getElementById('semesterTabs').innerHTML = [1, 2, 3, 4].map(semester => {
+    const courseCount = facultySubjects.filter(item => Number(item.semester) === semester).length;
+    const classCount = classesForSemester(semester).length;
+    const selected = semester === selectedSemester;
+    const courseLabel = courseCount === 1 ? 'subject' : 'subjects';
+    const classLabel = classCount === 1 ? 'class' : 'classes';
+    return `<button class="semester-tab" type="button" role="tab"
+      id="semester-tab-${semester}" aria-controls="courseCards"
+      aria-selected="${selected}" tabindex="${selected ? 0 : -1}"
+      data-semester="${semester}">
+      <strong>Semester ${semester}</strong>
+        <span>${courseCount} ${courseLabel} · ${classCount} ${classLabel} scheduled</span>
+    </button>`;
+  }).join('');
+}
+function renderFacultySubjects() {
+  const subjects = facultySubjects.filter(item => Number(item.semester) === selectedSemester);
+  document.getElementById('semesterSummary').textContent =
+    `Semester ${selectedSemester} · ${subjects.length} subject${subjects.length === 1 ? '' : 's'} · ${classesForSemester(selectedSemester).length} scheduled class${classesForSemester(selectedSemester).length === 1 ? '' : 'es'}`;
+  document.getElementById('courseCards').setAttribute('aria-labelledby', `semester-tab-${selectedSemester}`);
+  document.getElementById('courseCards').innerHTML = subjects.map(item => `
+    <article class="course-card">
+      <span class="course-semester">${escapeHTML(item.semester_label)}</span>
+      <h3>${item.course_code ? `<span class="course-code">${escapeHTML(item.course_code)}</span>` : ''}${escapeHTML(item.subject)}</h3>
+      <p class="course-teacher">Teacher: <strong>${escapeHTML(item.professor)}</strong></p>
+    </article>
+  `).join('') || '<div class="course-empty">No subjects are configured for this semester yet.</div>';
+  renderSemesterTabs();
+}
+function renderTimetable() {
+  const selectedDay = document.getElementById('dayFilter').value;
+  const semesterClasses = classesForSemester(selectedSemester);
+  const filtered = semesterClasses.filter(item => selectedDay === 'all' || item.day === selectedDay)
+    .sort((a,b) => dayOrder.indexOf(a.day)-dayOrder.indexOf(b.day) || a.start.localeCompare(b.start));
+  document.getElementById('weeklyTitle').textContent = `Semester ${selectedSemester} weekly schedule`;
+  document.getElementById('timetableRows').innerHTML = filtered.map(item => `
+    <tr><td><span class="day">${escapeHTML(item.day)}</span></td>
+    <td>${escapeHTML(item.start)} - ${escapeHTML(item.end)}</td>
+    <td class="subject">${escapeHTML(item.subject)}</td>
+    <td>${escapeHTML(item.teacher)}</td><td class="room">${escapeHTML(item.room)}</td></tr>
+  `).join('') || `<tr><td colspan="5" class="empty">No weekly class times are configured for Semester ${selectedSemester} yet.</td></tr>`;
+}
+function renderSemester() {
+  renderFacultySubjects();
+  renderTimetable();
+}
+async function loadTimetable() {
+  const [scheduleResponse, subjectsResponse] = await Promise.all([
+    fetch('/api/timetable'),
+    fetch('/api/student/curriculum')
+  ]);
+  if (scheduleResponse.status === 401 || subjectsResponse.status === 401) {
+    window.location.href='/login';
+    return;
+  }
+  for (const response of [scheduleResponse, subjectsResponse]) {
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Could not load your faculty timetable.');
+    }
+  }
+  const [schedule, subjects] = await Promise.all([
+    scheduleResponse.json(),
+    subjectsResponse.json()
+  ]);
+  timetable = schedule;
+  facultySubjects = subjects;
+  renderSemester();
+}
+document.getElementById('semesterTabs').addEventListener('click', event => {
+  const tab = event.target.closest('[data-semester]');
+  if (!tab) return;
+  selectedSemester = Number(tab.dataset.semester);
+  renderSemester();
+});
+document.getElementById('semesterTabs').addEventListener('keydown', event => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  const direction = event.key === 'ArrowRight' ? 1 : -1;
+  selectedSemester = ((selectedSemester - 1 + direction + 4) % 4) + 1;
+  renderSemester();
+  document.getElementById(`semester-tab-${selectedSemester}`).focus();
+});
+document.getElementById('dayFilter').addEventListener('change', renderTimetable);
+loadTimetable().catch(error => {
+  const message = error instanceof Error ? error.message : 'Unable to load timetable. Please refresh.';
+  document.getElementById('semesterTabs').replaceChildren();
+  document.getElementById('semesterSummary').textContent = '';
+  document.getElementById('courseCards').innerHTML = `<div class="course-empty">${escapeHTML(message)}</div>`;
+  document.getElementById('timetableRows').innerHTML = `<tr><td colspan="5" class="empty">${escapeHTML(message)}</td></tr>`;
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXAMORA | Curriculum</title>
+<link rel="stylesheet" href="/student_pages.css">
+<script src="/student_pages.js" defer></script>
+<link rel="stylesheet" href="/static/dark-mode.css">
+<script src="/static/dark-mode.js"></script>
+</head>
+<body data-student-page="curriculum">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon">🎓</span><span>EXAMORA</span></div>
+    <nav class="nav" aria-label="Student navigation">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/available_exam.html">Available exams</a>
+      <a href="/registrations.html">My registrations</a>
+      <a href="/assignments.html">Assignments</a>
+      <a href="/results.html">Results</a>
+      <a href="/studymaterials.html">Study materials</a>
+      <a href="/events.html">Events</a>
+      <a href="/attendance.html">Attendance</a>
+      <a class="active" href="/curriculum" aria-current="page">Curriculum</a>
+      <a href="/timetable">Timetable</a>
+      <a href="/messages_chat.html">Messages / chat</a>
+      <a href="/complaints_support.html">Complaints &amp; support</a>
+      <a href="/accountsettings.html">Account settings</a>
+      <a href="/feedback">Feedback</a>
+      <button id="logoutButton" type="button">Sign out</button>
+    </nav>
+    <div class="sidebar-note">Student Exam Registration</div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">Student workspace</div><h1>Curriculum</h1><p class="subtitle" id="facultyName">Loading faculty...</p></div>
+      <div class="user"><div class="avatar" id="avatar">ST</div><div class="user-name"><strong id="userLabel">Student</strong><div class="muted">Student account</div></div></div>
+    </header>
+    <div class="notice" id="notice" role="status"></div>
+
+    <section class="panel curriculum-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Subjects by semester</h2>
+          <p class="muted" id="courseCount">Loading subjects...</p>
+        </div>
+        <div class="toolbar" aria-label="Curriculum tools">
+          <input id="courseSearch" type="search" placeholder="Search subjects or teachers..." aria-label="Search subjects or teachers">
+          <button class="primary no-print" id="printButton" type="button">Print curriculum</button>
+        </div>
+      </div>
+
+      <section class="semester-grid" id="semesterGrid" aria-live="polite">
+        <div class="semester-card empty">Loading your curriculum...</div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<script>
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+let curriculum = [];
+
+function renderCurriculum() {
+  const query = document.getElementById('courseSearch').value.trim().toLowerCase();
+  const filtered = curriculum.filter(item =>
+    `${item.course_code} ${item.subject} ${item.professor}`.toLowerCase().includes(query)
+  );
+  document.getElementById('courseCount').textContent =
+    `${filtered.length} subject${filtered.length === 1 ? '' : 's'} across 4 semesters`;
+  document.getElementById('semesterGrid').innerHTML = [1, 2, 3, 4].map(semester => {
+    const subjects = filtered.filter(item => Number(item.semester) === semester);
+    return `
+      <article class="semester-card">
+        <div class="semester-head">
+          <h2><span class="semester-number">${semester}</span>Semester ${semester}</h2>
+          <span class="subject-count">${subjects.length} ${subjects.length === 1 ? 'subject' : 'subjects'}</span>
+        </div>
+        <div class="subject-list">
+          ${subjects.map(item => `
+            <article class="subject-card">
+              <h3>${item.course_code ? `<span class="subject-code">${escapeHTML(item.course_code)}</span>` : ''}${escapeHTML(item.subject)}</h3>
+              <p>Teacher: <strong>${escapeHTML(item.professor)}</strong></p>
+            </article>
+          `).join('') || '<div class="empty">No subjects match this search in this semester.</div>'}
+        </div>
+      </article>`;
+  }).join('');
+}
+
+async function loadCurriculum() {
+  if (window.location.protocol === 'file:') {
+    throw new Error('Open Curriculum from the signed-in EXAMORA app. Direct file preview cannot load your faculty data.');
+  }
+  const [studentResponse, curriculumResponse] = await Promise.all([
+    fetch('/api/me'),
+    fetch('/api/student/curriculum')
+  ]);
+  if (studentResponse.status === 401 || curriculumResponse.status === 401) {
+    window.location.href = '/login';
+    return;
+  }
+  for (const response of [studentResponse, curriculumResponse]) {
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Could not load your curriculum.');
+    }
+  }
+  const [student, subjects] = await Promise.all([
+    studentResponse.json(),
+    curriculumResponse.json()
+  ]);
+  curriculum = subjects;
+  document.getElementById('facultyName').textContent =
+    student.faculty || student.course || 'Faculty not assigned';
+  renderCurriculum();
+}
+
+document.getElementById('courseSearch').addEventListener('input', renderCurriculum);
+document.getElementById('printButton').addEventListener('click', () => window.print());
+loadCurriculum().catch(error => {
+  document.getElementById('notice').textContent =
+    error instanceof Error ? error.message : 'Unable to load your curriculum.';
+  document.getElementById('notice').classList.add('show');
+  document.getElementById('semesterGrid').replaceChildren();
+});
+</script>
+</body>
+</html>

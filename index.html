@@ -1,0 +1,1938 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXAMORA — Exam Registration Portal</title>
+
+<style>
+:root {
+  --green-dark: #122a25;
+  --bg: #f3f6f2;
+  --text: #172923;
+  --muted: #64736d;
+  --line: #dce5dd;
+  --green: #17684f;
+  --red: #a63d35;
+  --amber: #a8640a;
+  --gold: #e8b44e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+button:hover {
+  filter: brightness(0.96);
+  transform: translateY(-2px);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.primary {
+  background: var(--green);
+  color: white;
+}
+
+.secondary {
+  background: white;
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.danger {
+  background: var(--red);
+  color: white;
+}
+
+.small {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+/* MAIN APPLICATION */
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 245px) minmax(0, 1fr);
+}
+
+/* SIDEBAR NAVIGATION */
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  width: 245px;
+  height: 100vh;
+  overflow-y: auto;
+  background: white;
+  color: var(--text);
+  border-right: 1px solid var(--line);
+  padding: 24px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  animation: fadeDown 0.7s ease both;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-right: 0;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: var(--green-dark);
+  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  font-size: 23px;
+}
+
+.nav {
+  display: grid;
+  width: 100%;
+  gap: 4px;
+}
+
+.nav button {
+  width: 100%;
+  background: transparent;
+  color: #465850;
+  text-align: left;
+  padding: 10px 11px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: flex-start;
+  font-family: "Aptos Display", "Trebuchet MS", "Segoe UI", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 9px;
+  padding: 10px 11px;
+  border-radius: 6px;
+  justify-content: flex-start;
+  color: #465850;
+  font-family: "Aptos Display", "Trebuchet MS", "Segoe UI", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.nav button.active,
+.nav a.active,
+.nav button:hover,
+.nav a:hover {
+  background: #e8f1eb;
+  color: var(--green);
+}
+
+.sidebar-note {
+  margin: auto 10px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* MAIN CONTENT */
+
+main {
+  width: min(100%, 1600px);
+  margin: 0 auto;
+  padding: 32px clamp(22px, 2.5vw, 40px);
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 25px;
+  animation: fadeDown 0.7s ease both;
+}
+
+.eyebrow {
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.topbar h1 {
+  margin: 5px 0 4px;
+  font-size: 28px;
+  color: var(--text);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.exam-meta {
+  margin-top: 4px;
+  white-space: normal;
+  font-size: 11px;
+}
+
+.topbar .muted {
+  color: var(--muted);
+}
+
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #e8f1eb;
+  color: var(--green);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+  animation: fadeUp 0.5s ease both;
+}
+
+/* DASHBOARD CARDS */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+  min-width: 0;
+}
+
+.stat,
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: 0 3px 12px #18372a0a;
+}
+
+.stat {
+  min-width: 0;
+  min-height: 118px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: transform 0.25s, box-shadow 0.25s;
+  animation: fadeUp 0.7s ease both;
+}
+
+.stat:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 32px #17684f1a;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #e8f1eb;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 27px;
+  margin-top: 5px;
+}
+
+.panel {
+  padding: clamp(24px, 2.2vw, 32px);
+  margin-bottom: 20px;
+  animation: fadeUp 0.7s ease both;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.panel h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+/* WELCOME BANNER */
+
+.welcome {
+  background: linear-gradient(110deg, var(--green-dark), var(--green));
+  color: white;
+  border-radius: 16px;
+  min-height: 160px;
+  padding: 32px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  animation: fadeUp 0.8s ease both;
+}
+
+.welcome h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.welcome p {
+  margin: 0;
+  color: #dce9e1;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.welcome .big {
+  font-size: 48px;
+  animation: float 3s ease-in-out infinite;
+}
+
+/* SEARCH AND FILTERS */
+
+.filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filters input,
+.filters select,
+.field input {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--text);
+}
+
+.filters input {
+  min-width: 220px;
+}
+
+/* TABLES */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 760px;
+}
+
+th, td {
+  text-align: left;
+  padding: 13px 12px;
+  border-bottom: 1px solid #edf1ed;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: #f8faf8;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:hover {
+  background: #f3f6f2;
+}
+
+.pill {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pill.green {
+  color: var(--green);
+  background: #e8f1eb;
+}
+
+.pill.red {
+  color: var(--red);
+  background: #fff0f0;
+}
+
+.pill.amber {
+  color: var(--amber);
+  background: #fff4df;
+}
+
+.pill.gray {
+  color: #59675f;
+  background: #edf1ed;
+}
+
+.empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.rule {
+  background: #e8f1eb;
+  border-radius: 11px;
+  padding: 15px;
+  color: var(--green-dark);
+  font-size: 13px;
+  line-height: 1.55;
+  margin-top: 15px;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 16px;
+}
+
+/* PROFILE */
+
+.field {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.field input {
+  width: 100%;
+}
+
+.field select,
+.field textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--text);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+/* MODAL */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #122a2580;
+  display: none;
+  place-items: center;
+  padding: 18px;
+  z-index: 20;
+}
+
+.modal-backdrop.open {
+  display: grid;
+}
+
+.modal {
+  background: white;
+  width: min(520px, 100%);
+  border-radius: 17px;
+  padding: 24px;
+  box-shadow: 0 20px 70px #0003;
+  animation: fadeUp 0.3s ease both;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 15px;
+}
+
+.modal h2 {
+  margin: 0 0 5px;
+}
+
+.close {
+  background: #f3f6f2;
+  padding: 6px 10px;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 22px 0;
+}
+
+.detail {
+  padding: 12px;
+  background: #f8faf8;
+  border-radius: 10px;
+}
+
+.detail span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.detail strong {
+  font-size: 13px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* NOTIFICATION */
+
+.toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  background: var(--green-dark);
+  color: white;
+  padding: 13px 17px;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px #0002;
+  display: none;
+  z-index: 30;
+}
+
+.toast.show {
+  display: block;
+  animation: toastFade 3s forwards;
+}
+
+/* ANIMATIONS */
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes toastFade {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 850px) {
+  .app {
+    grid-template-columns: minmax(0, 205px) minmax(0, 1fr);
+  }
+
+  .sidebar {
+    width: 205px;
+    padding: 20px 10px;
+  }
+
+  .brand {
+    margin-right: 0;
+  }
+
+  .nav button, .nav a {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+
+  .sidebar-note {
+    display: none;
+  }
+
+  main {
+    padding: 18px;
+  }
+
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topbar h1 {
+    font-size: 23px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app {
+    grid-template-columns: minmax(0, 155px) minmax(0, 1fr);
+  }
+
+  .sidebar {
+    width: 155px;
+    padding: 16px 7px;
+  }
+
+  .nav {
+    gap: 4px;
+  }
+
+  .nav button, .nav a {
+    padding: 9px 8px;
+    font-size: 11px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+  }
+
+  .user-name {
+    display: none;
+  }
+
+  .welcome .big {
+    display: none;
+  }
+
+  .panel {
+    padding: clamp(16px, 4vw, 20px);
+  }
+
+  .filters input {
+    min-width: 100%;
+    width: 100%;
+  }
+
+  .filters select {
+    width: 100%;
+  }
+
+  .details {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.logout-btn {
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--line);
+  padding: 10px 11px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.logout-btn:hover {
+  background: var(--gold);
+  color: var(--green-dark);
+  border-color: var(--gold);
+}
+
+.feedback-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 1000;
+  padding: 13px 21px;
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 5px 20px #17684f40;
+  transition: 0.3s;
+}
+
+.feedback-btn:hover {
+  background: #10513f;
+  transform: translateY(-3px);
+}
+
+.feedback-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  background: rgba(0, 0, 0, 0.75);
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+.feedback-box {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: white;
+  color: var(--text);
+  box-shadow: 0 20px 70px #122a2540;
+  animation: feedbackAppear 0.25s ease;
+}
+
+@keyframes feedbackAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.feedback-box h2 {
+  margin: 0 0 10px;
+  color: var(--green);
+}
+
+.feedback-box p {
+  color: var(--muted);
+}
+
+.feedback-box label {
+  display: block;
+  margin-top: 15px;
+  margin-bottom: 7px;
+  font-size: 14px;
+}
+
+.feedback-box input,
+.feedback-box select,
+.feedback-box textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+.feedback-box input:focus,
+.feedback-box select:focus,
+.feedback-box textarea:focus {
+  border-color: var(--green);
+}
+
+.feedback-box textarea {
+  resize: vertical;
+}
+
+.submit-feedback {
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px;
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.submit-feedback:hover {
+  background: #10513f;
+}
+
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 28px;
+  cursor: pointer;
+}
+
+#feedbackStatus {
+  margin-bottom: 0;
+  font-size: 14px;
+}
+nav a[href="/feedback"] {
+  background: #e8f1eb;
+  color: var(--green);
+  padding: 10px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+.notifications-section {
+    background: #ffffff;
+    padding: clamp(18px, 2vw, 28px);
+    border-radius: 18px;
+    margin-top: 28px;
+    color: var(--text);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.notification-count {
+    background: #e8f1eb;
+    color: var(--green);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.notification {
+    background: #f3f6f2;
+    border-left: 4px solid var(--green);
+    padding: 18px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+}
+
+.notification h3 {
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+
+.notification p {
+    margin-bottom: 6px;
+    color: var(--muted);
+}
+
+.notification small {
+    color: var(--green);
+}
+/* Hide old exam table from Dashboard only */
+#page-dashboard > .table-wrap {
+    display: none !important;
+}
+.available-exams {
+    margin-top: 10px !important;
+    padding-top: 10px !important;
+}
+
+.exam-container {
+    margin-top: 10px !important;
+}
+
+/* Center student page panels and match the admin card style. */
+
+#page-exams.page.active {
+    display: block !important;
+    width: 100%;
+}
+
+#page-exams .panel {
+    min-height: max(420px, 75vh);
+}
+
+.page .panel {
+    width: min(100%, 1320px);
+    margin: 0 auto 20px;
+    background: #fff;
+    border: 1px solid #dce5dd;
+    border-radius: 9px;
+    box-shadow: 0 10px 35px #18372a0a;
+}
+
+.page .panel h2 {
+    color: #172923;
+}
+
+.page .table-wrap {
+    background: #ffffff;
+    border-radius: 9px;
+}
+
+.page .hint {
+    color: #64736d;
+}
+
+</style>
+<link rel="stylesheet" href="/static/dark-mode.css">
+<script src="/static/dark-mode.js"></script>
+</head>
+
+<body>
+
+<!-- INDEX PAGE: OPENS DIRECTLY -->
+
+<div id="app" class="app">
+
+  <aside class="sidebar">
+
+    <div class="brand">
+      <span class="brand-icon">🎓</span>
+      <span>EXAMORA</span>
+    </div>
+
+    <nav class="nav">
+      <a class="active" href="/dashboard" data-page="dashboard" aria-current="page">Dashboard</a>
+      <a href="/available_exam.html">Available exams</a>
+      <a href="/registrations.html" data-page="registrations">My registrations</a>
+      <a href="/assignments.html" data-page="assignments">Assignments</a>
+      <a href="/results.html" data-page="results">Results</a>
+      <a href="/studymaterials.html" data-page="materials">Study materials</a>
+      <a href="/events.html" data-page="events">Events</a>
+      <a href="/attendance.html">Attendance</a>
+      <a href="/curriculum">Curriculum</a>
+      <a href="/timetable">Timetable</a>
+      <a href="/messages_chat.html" data-page="messages">Messages / chat</a>
+      <a href="/complaints_support.html" data-page="complaints">Complaints &amp; support</a>
+      <a href="/accountsettings.html" data-page="profile">Account settings</a>
+      <a href="/feedback">Feedback</a>
+      <button class="logout-btn" type="button" onclick="logout()">Sign out</button>
+    </nav>
+
+    <div class="sidebar-note">Student Exam Registration</div>
+
+  </aside>
+
+  <main>
+
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Student workspace</div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="muted" id="pageSubtitle">
+          Manage your exam registrations in one place.
+        </div>
+      </div>
+
+      <div class="user">
+        <div class="avatar" id="avatar">ST</div>
+        <div class="user-name">
+          <strong id="userLabel">Student</strong>
+          <div class="muted">Student account</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+
+    <section id="page-dashboard" class="page active">
+
+      <div class="welcome">
+        <div>
+          <h2>Welcome, <span id="welcomeName">Student</span>!</h2>
+          <p>
+            Check exam dates, register before deadlines.
+          </p>
+        </div>
+        <div class="big">📚</div>
+      </div>
+
+      <div class="stats">
+
+        <div class="stat">
+          <div class="stat-icon">📝</div>
+          <div>
+            <div class="muted">My registrations</div>
+            <strong id="registeredCount">0</strong>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-icon">📅</div>
+          <div>
+            <div class="muted">Available exams</div>
+            <strong id="availableCount">0</strong>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-icon">⏰</div>
+          <div>
+            <div class="muted">Upcoming exams</div>
+            <strong id="upcomingCount">0</strong>
+          </div>
+        </div>
+
+      </div>
+
+      <section class="notifications-section">
+    <div class="section-header">
+        <h2>🔔 Notifications &amp; events</h2>
+        <span class="notification-count" id="notificationCount">0 updates</span>
+    </div>
+    <div id="notificationList"><p class="muted">Loading announcements and events…</p></div>
+</section>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Course</th>
+                <th>Exam date</th>
+                <th>Time</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- AVAILABLE EXAMS -->
+
+    <section id="page-exams" class="page">
+      <div class="panel">
+
+        <div class="panel-head">
+          <h2>Exam catalogue</h2>
+
+          <div class="filters">
+            <input id="searchExam" placeholder="Search course or code…">
+
+            <select id="statusFilter">
+              <option value="all">All statuses</option>
+              <option value="not">Not registered</option>
+              <option value="yes">Registered</option>
+              <option value="pending">Schedule pending</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Course code</th>
+                <th>Course name</th>
+                <th>Exam date</th>
+                <th>Start time</th>
+                <th>Location</th>
+                <th>Registration deadline</th>
+                <th>Cancellation deadline</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="examRows"></tbody>
+          </table>
+        </div>
+
+        <div class="hint">
+          Examinations and deadlines are maintained by your school. Schedule-pending subjects cannot be registered for until dates are published.
+        </div>
+
+      </div>
+    </section>
+
+    <!-- MY REGISTRATIONS -->
+
+    <section id="page-registrations" class="page">
+      <div class="panel">
+
+        <div class="panel-head">
+          <h2>My registrations</h2>
+          <span class="pill green" id="myCount">0 registered</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Course code</th>
+                <th>Course name</th>
+                <th>Exam date</th>
+                <th>Start time</th>
+                <th>Location</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="registrationRows"></tbody>
+          </table>
+        </div>
+
+        <div class="rule">
+          <strong>Cancellation rule</strong><br>
+          You may cancel a registration only before both the cancellation
+          deadline and the exam start time.
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ASSIGNMENTS -->
+
+    <section id="page-assignments" class="page">
+      <div class="panel">
+        <div class="panel-head"><h2>Assignments from your teachers</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Assignment</th><th>Subject</th><th>Due date</th><th>Teacher</th><th>Instructions</th></tr></thead>
+            <tbody id="studentAssignmentRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+
+    <section id="page-results" class="page">
+      <div class="panel">
+        <div class="panel-head"><h2>My examination results</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Examination</th><th>Code</th><th>Date</th><th>Score</th><th>Grade</th><th>Remarks</th><th>Updated</th></tr></thead>
+            <tbody id="studentResultRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDY MATERIALS -->
+
+    <section id="page-materials" class="page">
+      <div class="panel">
+        <div class="panel-head"><h2>Study materials shared by teachers</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Material</th><th>Subject</th><th>Description</th><th>Teacher</th><th>Resource link</th></tr></thead>
+            <tbody id="studentMaterialRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVENTS -->
+
+    <section id="page-events" class="page">
+      <div class="panel">
+        <div class="panel-head"><h2>School events</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Event</th><th>Date</th><th>Location</th><th>Description</th></tr></thead>
+            <tbody id="studentEventRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MESSAGES -->
+
+    <section id="page-messages" class="page">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Chat with a teacher</h2>
+          <button class="secondary small" id="refreshMessagesButton" type="button">Refresh chat</button>
+        </div>
+        <p class="muted">Choose a teacher, send your question, and check this chat for their reply. Your message appears in that teacher's Messages workspace.</p>
+        <form id="messageForm">
+          <div class="field">
+            <label for="messageTeacher">Teacher</label>
+            <select id="messageTeacher" required>
+              <option value="">Choose a teacher</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="messageSubject">Subject</label>
+            <input id="messageSubject" maxlength="150" required>
+          </div>
+          <div class="field">
+            <label for="messageBody">Message</label>
+            <textarea id="messageBody" rows="4" maxlength="2000" required></textarea>
+          </div>
+          <button class="primary" type="submit">Send message</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Conversation history</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Teacher</th><th>Subject</th><th>Message</th><th>Reply</th><th>Sent</th></tr></thead>
+            <tbody id="studentMessageRows"><tr><td colspan="5" class="empty">Open Messages to load your conversations.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPLAINTS AND SUPPORT -->
+
+    <section id="page-complaints" class="page">
+      <div class="panel">
+        <h2>Complaints &amp; support</h2>
+        <p class="muted" id="supportContact">Loading support contact…</p>
+        <form id="complaintForm">
+          <div class="field">
+            <label for="complaintCategory">Category</label>
+            <select id="complaintCategory" required>
+              <option value="">Choose a category</option>
+              <option>Academic</option>
+              <option>Technical</option>
+              <option>Facilities</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="complaintSubject">Subject</label>
+            <input id="complaintSubject" maxlength="150" required>
+          </div>
+          <div class="field">
+            <label for="complaintMessage">Describe the issue</label>
+            <textarea id="complaintMessage" rows="4" maxlength="2000" required></textarea>
+          </div>
+          <button class="primary" type="submit">Add complaint</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Your support requests</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Category</th><th>Subject</th><th>Message</th><th>Status</th><th>Admin reply</th><th>Submitted</th></tr></thead>
+            <tbody id="studentComplaintRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCOUNT SETTINGS -->
+
+    <section id="page-profile" class="page">
+      <div class="panel">
+
+        <h2>Account settings</h2>
+
+        <p class="muted">Update your contact details. Your faculty/program is managed by school staff.</p>
+
+        <div class="field">
+          <label for="profileName">Student name</label>
+          <input id="profileName" required>
+        </div>
+
+        <div class="field">
+          <label for="profileEmail">Email address</label>
+          <input id="profileEmail" type="email">
+        </div>
+
+        <div class="field">
+          <label for="profileCourse">Faculty / program</label>
+          <input id="profileCourse" readonly>
+        </div>
+
+        <div class="field">
+          <label for="profileId">Student ID</label>
+          <input id="profileId" disabled>
+        </div>
+
+        <button class="primary" id="saveProfile">Save profile</button>
+
+      </div>
+      <div class="panel">
+        <h2>Change password</h2>
+        <p class="muted">Enter your current password before choosing a new one.</p>
+        <form id="passwordForm">
+          <div class="field">
+            <label for="currentPassword">Current password</label>
+            <input id="currentPassword" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field">
+            <label for="newPassword">New password</label>
+            <input id="newPassword" type="password" minlength="8" autocomplete="new-password" required>
+          </div>
+          <div class="field">
+            <label for="confirmPassword">Confirm new password</label>
+            <input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+          </div>
+          <button class="primary" type="submit">Update password</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- EXAM DETAILS MODAL -->
+
+<div id="modalBackdrop" class="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitle">Exam details</h2>
+        <div class="muted" id="modalSubtitle"></div>
+      </div>
+      <button class="close" id="closeModal" aria-label="Close">✕</button>
+    </div>
+
+    <div class="details" id="modalDetails"></div>
+    <div class="modal-actions" id="modalActions"></div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let exams = [];
+let currentExam = null;
+let student = null;
+
+function fmt(value) {
+  if (!value) return 'To be announced';
+  return new Date(value + 'T12:00:00').toLocaleDateString(
+    undefined, { day: '2-digit', month: 'short', year: 'numeric' }
+  );
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+function courseMarkup(exam) {
+  const details = [
+    exam.semester ? `Semester ${exam.semester}` : '',
+    exam.teacher || ''
+  ].filter(Boolean).map(escapeHtml).join(' · ');
+  return `${escapeHtml(exam.name)}${details ? `<div class="muted exam-meta">${details}</div>` : ''}`;
+}
+function status(exam) {
+  if (exam.schedulePending) return '<span class="pill gray">Schedule pending</span>';
+  return exam.registered
+    ? '<span class="pill green">Registered</span>'
+    : '<span class="pill red">Not registered</span>';
+}
+function canRegister(exam) {
+  return !exam.schedulePending
+    && new Date() <= new Date(exam.reg + 'T23:59:59')
+    && new Date() < new Date(exam.date + 'T' + exam.time + ':00');
+}
+function canCancel(exam) {
+  return new Date() <= new Date(exam.cancel + 'T23:59:59')
+    && new Date() < new Date(exam.date + 'T' + exam.time + ':00');
+}
+function actionButton(exam) {
+  if (exam.schedulePending) {
+    return '<button class="secondary small" type="button" disabled title="The school has not published the exam schedule">Schedule pending</button>';
+  }
+  return exam.registered
+    ? `<button class="secondary small" data-view="${exam.code}">View</button>`
+    : `<button class="primary small" data-register="${exam.code}" ${canRegister(exam) ? '' : 'disabled title="Registration deadline has passed"'}>Register</button>
+       <button class="secondary small" data-view="${exam.code}">Details</button>`;
+}
+function render() {
+  $('dashboardRows').innerHTML = exams.map(exam => `
+    <tr><td>${escapeHtml(exam.code || '—')}</td><td>${courseMarkup(exam)}</td><td>${fmt(exam.date)}</td>
+    <td>${escapeHtml(exam.time || 'To be announced')}</td><td>${escapeHtml(exam.location || 'To be announced')}</td><td>${status(exam)}</td>
+    <td>${actionButton(exam)}</td></tr>`).join('');
+
+  const query = $('searchExam').value.toLowerCase();
+  const filter = $('statusFilter').value;
+  const filtered = exams.filter(exam =>
+    (String(exam.code || '') + ' ' + exam.name).toLowerCase().includes(query) &&
+    (filter === 'all' || (filter === 'yes' && exam.registered)
+      || (filter === 'not' && !exam.registered && !exam.schedulePending)
+      || (filter === 'pending' && exam.schedulePending))
+  );
+  const emptyExamMessage = exams.length ? 'No exams match your search.' : 'No exams are currently available.';
+  $('examRows').innerHTML = filtered.map(exam => `
+    <tr><td>${escapeHtml(exam.code || '—')}</td><td>${courseMarkup(exam)}</td><td>${fmt(exam.date)}</td>
+    <td>${escapeHtml(exam.time || 'To be announced')}</td><td>${escapeHtml(exam.location || 'To be announced')}</td>
+    <td>${fmt(exam.reg)}</td><td>${exam.schedulePending ? 'To be announced' : `${fmt(exam.cancel)} 11:59 PM`}</td>
+    <td>${status(exam)}</td><td>${actionButton(exam)}</td></tr>
+  `).join('') || `<tr><td colspan="9" class="empty">${emptyExamMessage}</td></tr>`;
+
+  const registrations = exams.filter(exam => exam.registered);
+  $('registrationRows').innerHTML = registrations.map(exam => `
+    <tr><td>${exam.code}</td><td>${exam.name}</td><td>${fmt(exam.date)}</td>
+    <td>${exam.time}</td><td>${exam.location}</td><td>
+    <button class="danger small" data-cancel="${exam.code}" ${canCancel(exam) ? '' : 'disabled title="Cancellation deadline has passed"'}>Cancel</button>
+    </td></tr>`).join('') || '<tr><td colspan="6" class="empty">You have no exam registrations yet.</td></tr>';
+
+  $('registeredCount').textContent = registrations.length;
+  $('availableCount').textContent = exams.length;
+  $('upcomingCount').textContent = registrations.filter(exam =>
+    new Date(exam.date + 'T' + exam.time + ':00') > new Date()
+  ).length;
+  $('myCount').textContent = registrations.length + ' registered';
+}
+function toast(message) {
+  const element = $('toast');
+  element.textContent = message;
+  element.classList.remove('show');
+  void element.offsetWidth;
+  element.classList.add('show');
+}
+function goto(page) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  const activePage = $('page-' + page);
+  activePage.classList.add('active');
+  const activePanel = activePage.querySelector('.panel') || activePage;
+  requestAnimationFrame(() => activePanel.scrollIntoView({ block: 'nearest' }));
+  document.querySelectorAll('[data-page]').forEach(item => {
+    const isCurrentPage = item.dataset.page === page;
+    item.classList.toggle('active', isCurrentPage);
+    if (isCurrentPage) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  });
+  const labels = {
+    dashboard: ['Dashboard','Manage your exam registrations in one place.'],
+    exams: ['Available Exams','Explore exams and register before the deadline.'],
+    registrations: ['My Registrations','Review or cancel your exam registrations.'],
+    assignments: ['Assignments','Review assignments shared by your teachers.'],
+    results: ['Results','Review your examination scores and grades.'],
+    materials: ['Study Materials','Open learning materials shared by teachers.'],
+    events: ['Events','See upcoming school events.'],
+    messages: ['Messages / Chat','Ask a teacher a question and follow the reply.'],
+    complaints: ['Complaints & Support','Submit an issue and track the support response.'],
+    profile: ['Account Settings','Update your profile and password.']
+  };
+  $('pageTitle').textContent = labels[page][0];
+  $('pageSubtitle').textContent = labels[page][1];
+}
+function showExam(exam) {
+  currentExam = exam;
+  $('modalTitle').textContent = exam.name;
+  $('modalSubtitle').textContent = exam.code + ' · Exam details';
+  $('modalDetails').innerHTML = `
+    <div class="detail"><span>Exam date</span><strong>${fmt(exam.date)}</strong></div>
+    <div class="detail"><span>Start time</span><strong>${exam.time || 'To be announced'}</strong></div>
+    <div class="detail"><span>Duration</span><strong>${exam.duration || 'To be announced'}</strong></div>
+    <div class="detail"><span>Location</span><strong>${exam.location || 'To be announced'}</strong></div>
+    <div class="detail"><span>Registration deadline</span><strong>${fmt(exam.reg)}</strong></div>
+    <div class="detail"><span>Cancellation deadline</span><strong>${exam.schedulePending ? 'To be announced' : `${fmt(exam.cancel)} 11:59 PM`}</strong></div>`;
+  let buttons = '<button class="secondary" id="modalClose2">Close</button>';
+  if (!exam.registered) buttons += `<button class="primary" id="modalRegister" ${canRegister(exam) ? '' : 'disabled'}>Register for exam</button>`;
+  $('modalActions').innerHTML = buttons;
+  $('modalBackdrop').classList.add('open');
+  $('modalClose2').addEventListener('click', closeModal);
+  $('modalRegister')?.addEventListener('click', () => registerExam(exam));
+}
+function closeModal() { $('modalBackdrop').classList.remove('open'); }
+
+async function refreshMessages() {
+  const [teachersResponse, messagesResponse] = await Promise.all([
+    fetch('/api/student/teachers'),
+    fetch('/api/student/messages')
+  ]);
+  if (teachersResponse.status === 401 || messagesResponse.status === 401) {
+    window.location.href = '/login';
+    return;
+  }
+  if (!teachersResponse.ok || !messagesResponse.ok) {
+    throw new Error('Could not load messages.');
+  }
+  const [teachers, messages] = await Promise.all([
+    teachersResponse.json(), messagesResponse.json()
+  ]);
+  const teacherSelect = $('messageTeacher');
+  const currentTeacher = teacherSelect.value;
+  teacherSelect.replaceChildren(new Option('Choose a teacher', ''));
+  teachers.forEach(teacher => {
+    const option = new Option(
+      `${teacher.name}${teacher.subject ? ` · ${teacher.subject}` : ''}`,
+      teacher.username
+    );
+    option.dataset.subject = teacher.subject || '';
+    teacherSelect.add(option);
+  });
+  if (teachers.some(teacher => teacher.username === currentTeacher)) {
+    teacherSelect.value = currentTeacher;
+  }
+
+  const rows = $('studentMessageRows');
+  rows.replaceChildren();
+  if (!messages.length) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 5;
+    cell.className = 'empty';
+    cell.textContent = 'You have not sent any messages yet.';
+    row.append(cell);
+    rows.append(row);
+    return;
+  }
+  messages.forEach(message => {
+    const row = document.createElement('tr');
+    [
+      message.teacher_name || message.teacher_username,
+      message.subject,
+      message.message,
+      message.reply || 'Waiting for a reply',
+      message.created_at
+    ].forEach(value => {
+      const cell = document.createElement('td');
+      cell.textContent = value || '—';
+      row.append(cell);
+    });
+    rows.append(row);
+  });
+}
+
+async function getStudentData(url) {
+  const response = await fetch(url);
+  if (response.status === 401) {
+    window.location.href = '/login';
+    throw new Error('Please sign in again.');
+  }
+  if (!response.ok) throw new Error('Could not load student records.');
+  return response.json();
+}
+
+function renderStudentRows(elementId, records, columns, emptyMessage) {
+  const body = $(elementId);
+  body.replaceChildren();
+  if (!records.length) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = columns.length;
+    cell.className = 'empty';
+    cell.textContent = emptyMessage;
+    row.append(cell);
+    body.append(row);
+    return;
+  }
+  records.forEach(record => {
+    const row = document.createElement('tr');
+    columns.forEach(column => {
+      const cell = document.createElement('td');
+      const value = record[column.key];
+      if (column.key === 'link' && value && /^https?:\/\//i.test(value)) {
+        const link = document.createElement('a');
+        link.href = value;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Open resource';
+        cell.append(link);
+      } else {
+        cell.textContent = value === null || value === undefined || value === '' ? '—' : String(value);
+      }
+      row.append(cell);
+    });
+    body.append(row);
+  });
+}
+
+async function refreshAssignments() {
+  const records = await getStudentData('/api/student/assignments');
+  renderStudentRows('studentAssignmentRows', records, [
+    {key:'title'}, {key:'subject'}, {key:'due_date'}, {key:'teacher_name'}, {key:'description'}
+  ], 'No assignments have been shared yet.');
+}
+
+async function refreshResults() {
+  const records = await getStudentData('/api/student/results');
+  renderStudentRows('studentResultRows', records, [
+    {key:'exam_name'}, {key:'exam_code'}, {key:'exam_date'}, {key:'score'}, {key:'grade'}, {key:'remarks'}, {key:'updated_at'}
+  ], 'Your examination results will appear here when published.');
+}
+
+async function refreshMaterials() {
+  const records = await getStudentData('/api/student/materials');
+  renderStudentRows('studentMaterialRows', records, [
+    {key:'title'}, {key:'subject'}, {key:'description'}, {key:'teacher_name'}, {key:'link'}
+  ], 'No study materials have been shared yet.');
+}
+
+async function refreshEvents() {
+  const records = await getStudentData('/api/events');
+  renderStudentRows('studentEventRows', records, [
+    {key:'title'}, {key:'event_date'}, {key:'location'}, {key:'description'}
+  ], 'No school events are scheduled.');
+}
+
+async function refreshComplaints() {
+  const [complaints, support] = await Promise.all([
+    getStudentData('/api/student/complaints'),
+    getStudentData('/api/student/support-info')
+  ]);
+  $('supportContact').textContent = support.support_email
+    ? `For additional help, contact ${support.support_email} · ${support.institution_name}.`
+    : `Submit a request below to contact ${support.institution_name} support.`;
+  renderStudentRows('studentComplaintRows', complaints, [
+    {key:'category'}, {key:'subject'}, {key:'message'}, {key:'status'}, {key:'admin_reply'}, {key:'created_at'}
+  ], 'You have not submitted any support requests.');
+}
+
+async function refreshExams() {
+  const response = await fetch('/api/exams');
+  if (response.status === 401) { window.location.href = '/login'; return; }
+  if (!response.ok) throw new Error('Could not load exams.');
+  exams = await response.json();
+  render();
+}
+async function refreshUpdates() {
+  const [announcementResponse, eventResponse] = await Promise.all([
+    fetch('/api/announcements'), fetch('/api/events')
+  ]);
+  if (!announcementResponse.ok || !eventResponse.ok) {
+    throw new Error('Could not load announcements and events.');
+  }
+  const [announcements, events] = await Promise.all([
+    announcementResponse.json(), eventResponse.json()
+  ]);
+  const list = $('notificationList');
+  const updates = [
+    ...announcements.map(item => ({
+      title: item.title,
+      message: item.message,
+      detail: `Announcement · ${item.audience}`
+    })),
+    ...events.map(item => ({
+      title: item.title,
+      message: item.description || 'Upcoming EXAMORA event',
+      detail: `${fmt(item.event_date)}${item.location ? ` · ${item.location}` : ''}`
+    }))
+  ];
+  $('notificationCount').textContent = `${updates.length} update${updates.length === 1 ? '' : 's'}`;
+  list.replaceChildren();
+  if (!updates.length) {
+    const empty = document.createElement('p');
+    empty.className = 'muted';
+    empty.textContent = 'There are no announcements or events right now.';
+    list.append(empty);
+    return;
+  }
+  updates.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'notification';
+    const title = document.createElement('h3');
+    title.textContent = item.title;
+    const message = document.createElement('p');
+    message.textContent = item.message;
+    const detail = document.createElement('small');
+    detail.textContent = item.detail;
+    card.append(title, message, detail);
+    list.append(card);
+  });
+}
+async function registerExam(exam, button = null) {
+  if (!canRegister(exam)) { toast('The registration deadline has passed.'); closeModal(); return; }
+  if (button) button.disabled = true;
+  try {
+    const response = await fetch('/api/registrations', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({examCode: exam.code})
+    });
+    const result = await response.json();
+    if (!response.ok) { toast(result.message || 'Registration failed.'); return; }
+    closeModal();
+    await refreshExams();
+    toast(result.message);
+  } catch (error) {
+    toast('Registration may have been saved, but the exam list could not be refreshed. Reload the page to check.');
+  } finally {
+    if (button && button.isConnected) button.disabled = false;
+  }
+}
+async function cancelExam(exam) {
+  if (!canCancel(exam)) { toast('Cancellation is no longer allowed.'); return; }
+  if (!confirm('Cancel your registration for ' + exam.code + ' — ' + exam.name + '?')) return;
+  try {
+    const response = await fetch('/api/registrations/' + encodeURIComponent(exam.code), {method:'DELETE'});
+    const result = await response.json();
+    if (!response.ok) { toast(result.message || 'Cancellation failed.'); return; }
+    await refreshExams(); toast(result.message);
+  } catch (error) { toast('Could not connect to the server.'); }
+}
+
+const studentPageLoaders = {
+  exams: refreshExams,
+  registrations: refreshExams,
+  assignments: refreshAssignments,
+  results: refreshResults,
+  materials: refreshMaterials,
+  events: refreshEvents,
+  messages: refreshMessages,
+  complaints: refreshComplaints
+};
+document.querySelectorAll('[data-goto]').forEach(button =>
+  button.addEventListener('click', () => goto(button.dataset.goto))
+);
+$('searchExam').addEventListener('input', render);
+$('statusFilter').addEventListener('change', render);
+const pathSection = window.location.pathname.startsWith('/student/')
+  ? window.location.pathname.slice('/student/'.length)
+  : null;
+const requestedSection = new URLSearchParams(window.location.search).get('section') || pathSection;
+if (Object.prototype.hasOwnProperty.call(studentPageLoaders, requestedSection)) {
+  goto(requestedSection);
+  studentPageLoaders[requestedSection]().catch(error => {
+    if (error.message !== 'Please sign in again.') toast(error.message);
+  });
+} else if (['dashboard','exams','registrations','profile'].includes(requestedSection)) {
+  goto(requestedSection);
+}
+document.body.addEventListener('click', event => {
+  const regBtn = event.target.closest('[data-register]');
+  const viewBtn = event.target.closest('[data-view]');
+  const cancelBtn = event.target.closest('[data-cancel]');
+  if (regBtn) { const exam = exams.find(x => x.code === regBtn.dataset.register); if (exam) registerExam(exam, regBtn); }
+  if (viewBtn) { const exam = exams.find(x => x.code === viewBtn.dataset.view); if (exam) showExam(exam); }
+  if (cancelBtn) { const exam = exams.find(x => x.code === cancelBtn.dataset.cancel); if (exam) cancelExam(exam); }
+});
+$('closeModal').addEventListener('click', closeModal);
+$('modalBackdrop').addEventListener('click', event => { if (event.target === $('modalBackdrop')) closeModal(); });
+
+$('saveProfile').addEventListener('click', async () => {
+  const name = $('profileName').value.trim();
+  const email = $('profileEmail') ? $('profileEmail').value.trim() : (student?.email || '');
+  try {
+    const response = await fetch('/api/profile', {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name,email})
+    });
+    const result = await response.json();
+    if (!response.ok) { toast(result.message || 'Could not update profile.'); return; }
+    student.name = name;
+    student.email = email;
+    $('userLabel').textContent = name;
+    $('welcomeName').textContent = name;
+    $('avatar').textContent = name.split(' ').map(x => x[0]).join('').slice(0,2).toUpperCase();
+    toast(result.message);
+  } catch (error) { toast('Could not connect to the server.'); }
+});
+
+$('messageForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  let result;
+  try {
+    const response = await fetch('/api/student/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        teacher_username: $('messageTeacher').value,
+        subject: $('messageSubject').value.trim(),
+        message: $('messageBody').value.trim()
+      })
+    });
+    result = await response.json();
+    if (!response.ok) { toast(result.message || 'Message could not be sent.'); return; }
+  } catch (error) {
+    toast('Could not send your message. Check your connection and try again.');
+    return;
+  }
+  $('messageSubject').value = '';
+  $('messageBody').value = '';
+  toast(result.message);
+  try {
+    await refreshMessages();
+  } catch (error) {
+    toast('Message sent, but the conversation could not be refreshed.');
+  }
+});
+
+$('messageTeacher').addEventListener('change', event => {
+  const subject = event.currentTarget.selectedOptions[0]?.dataset.subject;
+  if (subject) $('messageSubject').value = subject;
+});
+
+$('refreshMessagesButton').addEventListener('click', () => {
+  refreshMessages().catch(error => {
+    if (error.message !== 'Please sign in again.') toast(error.message);
+  });
+});
+
+$('complaintForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  let result;
+  try {
+    const response = await fetch('/api/student/complaints', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        category: $('complaintCategory').value,
+        subject: $('complaintSubject').value.trim(),
+        message: $('complaintMessage').value.trim()
+      })
+    });
+    result = await response.json();
+    if (!response.ok) { toast(result.message || 'Support request could not be submitted.'); return; }
+  } catch (error) {
+    toast('Could not submit your complaint. Check your connection and try again.');
+    return;
+  }
+  $('complaintForm').reset();
+  toast(result.message);
+  try {
+    await refreshComplaints();
+  } catch (error) {
+    toast('Complaint submitted, but the request list could not be refreshed.');
+  }
+});
+
+$('passwordForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const newPassword = $('newPassword').value;
+  if (newPassword !== $('confirmPassword').value) {
+    toast('The new passwords do not match.');
+    return;
+  }
+  try {
+    const response = await fetch('/api/student/password', {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        current_password: $('currentPassword').value,
+        new_password: newPassword
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      toast(result.message || 'Password could not be updated.');
+      return;
+    }
+    $('passwordForm').reset();
+    toast(result.message);
+  } catch (error) {
+    toast('Could not connect to the server.');
+  }
+});
+
+async function logout() {
+  if (!confirm('Are you sure you want to logout?')) return;
+  await fetch('/api/logout', {method:'POST'});
+  window.location.href = '/login';
+}
+
+(async function initDashboard() {
+  try {
+    const meResponse = await fetch('/api/me');
+    if (!meResponse.ok) { window.location.href = '/login'; return; }
+    student = await meResponse.json();
+    if ($('userLabel')) $('userLabel').textContent = student.name;
+    if ($('welcomeName')) $('welcomeName').textContent = student.name;
+    if ($('avatar')) $('avatar').textContent = student.name.split(' ').map(x => x[0]).join('').slice(0,2).toUpperCase();
+    if ($('profileName')) $('profileName').value = student.name;
+    if ($('profileEmail')) $('profileEmail').value = student.email || '';
+    if ($('profileId')) $('profileId').value = student.student_id;
+    if ($('profileCourse')) $('profileCourse').value = student.course || '';
+    await Promise.all([refreshExams(), refreshUpdates()]);
+  } catch (error) { toast('Unable to load EXAMORA data. Please refresh.'); }
+})();
+
+</script>
+
+<script>
+// No additional inline scripts are required.
+</script>
+</body>
+</html>

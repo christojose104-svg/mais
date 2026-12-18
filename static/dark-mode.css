@@ -1,0 +1,243 @@
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #111713;
+  --bg: #111713;
+  --ink: #e7efe9;
+  --text: #e7efe9;
+  --muted: #a4b1a8;
+  --line: #35423a;
+  --green: #17684f;
+  --green-dark: #122a25;
+  --red: #ff9187;
+  --gold: #e8b44e;
+  --purple: #5145e5;
+}
+
+html[data-theme="dark"] body {
+  background-color: #111713 !important;
+  color: #e7efe9 !important;
+}
+
+html[data-theme="dark"] body aside,
+html[data-theme="dark"] body .sidebar {
+  background-color: #171e19 !important;
+  border-color: #35423a !important;
+  color: #e7efe9 !important;
+}
+
+html[data-theme="dark"] body .panel,
+html[data-theme="dark"] body .card,
+html[data-theme="dark"] body .stat,
+html[data-theme="dark"] body .notifications-section,
+html[data-theme="dark"] body .event-card,
+html[data-theme="dark"] body .semester-card,
+html[data-theme="dark"] body .subject-card,
+html[data-theme="dark"] body .course-card,
+html[data-theme="dark"] body .toolbar,
+html[data-theme="dark"] body .table-wrap,
+html[data-theme="dark"] body .info,
+html[data-theme="dark"] body .modal,
+html[data-theme="dark"] body .details,
+html[data-theme="dark"] body .detail,
+html[data-theme="dark"] body .form-dialog,
+html[data-theme="dark"] body dialog,
+html[data-theme="dark"] body .settings-form {
+  background-color: #1a221d !important;
+  border-color: #35423a !important;
+  color: #e7efe9 !important;
+}
+
+html[data-theme="dark"] body .semester-head,
+html[data-theme="dark"] body table th {
+  background: #222c25 !important;
+  border-color: #35423a !important;
+  color: #b6c4ba !important;
+}
+
+html[data-theme="dark"] body table td,
+html[data-theme="dark"] body table th,
+html[data-theme="dark"] body tr,
+html[data-theme="dark"] body .panel-head,
+html[data-theme="dark"] body .modal-head,
+html[data-theme="dark"] body .dialog-head {
+  border-color: #35423a !important;
+}
+
+html[data-theme="dark"] body tbody tr:hover,
+html[data-theme="dark"] body .nav a:hover,
+html[data-theme="dark"] body .nav button:hover,
+html[data-theme="dark"] body .nav a.active,
+html[data-theme="dark"] body .nav button[aria-current="page"] {
+  background-color: #29372e !important;
+}
+
+html[data-theme="dark"] body input,
+html[data-theme="dark"] body select,
+html[data-theme="dark"] body textarea,
+html[data-theme="dark"] body .search,
+html[data-theme="dark"] body .filters input,
+html[data-theme="dark"] body .filters select,
+html[data-theme="dark"] body .field input,
+html[data-theme="dark"] body .field select,
+html[data-theme="dark"] body .field textarea {
+  background-color: #111713 !important;
+  border-color: #46564b !important;
+  color: #e7efe9 !important;
+}
+
+html[data-theme="dark"] body input::placeholder,
+html[data-theme="dark"] body textarea::placeholder {
+  color: #9aa89e !important;
+}
+
+html[data-theme="dark"] body h1,
+html[data-theme="dark"] body h2,
+html[data-theme="dark"] body h3,
+html[data-theme="dark"] body h4,
+html[data-theme="dark"] body label,
+html[data-theme="dark"] body td,
+html[data-theme="dark"] body strong,
+html[data-theme="dark"] body .intro,
+html[data-theme="dark"] body .subtitle,
+html[data-theme="dark"] body .muted,
+html[data-theme="dark"] body .empty,
+html[data-theme="dark"] body .hint,
+html[data-theme="dark"] body .sidebar-note,
+html[data-theme="dark"] body .nav-label,
+html[data-theme="dark"] body .faculty-empty,
+html[data-theme="dark"] body .course-teacher,
+html[data-theme="dark"] body .page-footer,
+html[data-theme="dark"] body .field label,
+html[data-theme="dark"] body .form-hint,
+html[data-theme="dark"] body .event-type,
+html[data-theme="dark"] body .event-card h3,
+html[data-theme="dark"] body .event-card-description {
+  color: #e7efe9 !important;
+}
+
+html[data-theme="dark"] body .muted,
+html[data-theme="dark"] body .subtitle,
+html[data-theme="dark"] body .intro,
+html[data-theme="dark"] body .hint,
+html[data-theme="dark"] body .empty,
+html[data-theme="dark"] body .sidebar-note,
+html[data-theme="dark"] body .nav-label,
+html[data-theme="dark"] body .page-footer,
+html[data-theme="dark"] body .event-type,
+html[data-theme="dark"] body .event-card-description {
+  color: #a4b1a8 !important;
+}
+
+html[data-theme="dark"] body .welcome,
+html[data-theme="dark"] body .hero,
+html[data-theme="dark"] body .events-hero {
+  color: #fff !important;
+}
+
+html[data-theme="dark"] body .welcome h1,
+html[data-theme="dark"] body .welcome h2,
+html[data-theme="dark"] body .welcome h3,
+html[data-theme="dark"] body .hero h1,
+html[data-theme="dark"] body .hero h2,
+html[data-theme="dark"] body .hero h3,
+html[data-theme="dark"] body .events-hero h1,
+html[data-theme="dark"] body .events-hero h2,
+html[data-theme="dark"] body .events-hero h3,
+html[data-theme="dark"] body header h1,
+html[data-theme="dark"] body header h2,
+html[data-theme="dark"] body header h3 {
+  color: inherit !important;
+}
+
+html[data-theme="dark"] body .secondary,
+html[data-theme="dark"] body .row-button,
+html[data-theme="dark"] body .semester-tab {
+  background-color: #222c25 !important;
+  border-color: #46564b !important;
+  color: #e7efe9 !important;
+}
+
+html[data-theme="dark"] body .notice.success,
+html[data-theme="dark"] body .pill.green,
+html[data-theme="dark"] body .semester-number,
+html[data-theme="dark"] body .day {
+  background-color: #29372e !important;
+  color: #a9dfbf !important;
+}
+
+html[data-theme="dark"] body .pill.red {
+  background-color: #462723 !important;
+  color: #ffaaa1 !important;
+}
+
+html[data-theme="dark"] body .pill.gray {
+  background-color: #28302b !important;
+  color: #b6c4ba !important;
+}
+
+html[data-theme="dark"] body .eyebrow,
+html[data-theme="dark"] body .event-card-location,
+html[data-theme="dark"] body .nav a.active,
+html[data-theme="dark"] body .nav button[aria-current="page"],
+html[data-theme="dark"] body .avatar,
+html[data-theme="dark"] body .semester-tab[aria-selected="true"],
+html[data-theme="dark"] body .secondary:hover,
+html[data-theme="dark"] body .row-button:hover {
+  color: #83c9a5 !important;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid #6b8375;
+  border-radius: 7px;
+  background: #fff;
+  color: #173c32;
+  font: 700 12px/1.2 "Segoe UI", Arial, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  filter: brightness(.95);
+  transform: none !important;
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid #e8b44e;
+  outline-offset: 2px;
+}
+
+.theme-toggle-fixed {
+  position: fixed;
+  z-index: 10000;
+  top: 16px;
+  right: 16px;
+  box-shadow: 0 4px 16px #0005;
+}
+
+html[data-theme] body[data-theme-page="available-exams"] .theme-toggle {
+  position: fixed;
+  z-index: 10000;
+  top: 12px;
+  right: 12px;
+  box-shadow: 0 4px 16px #0005;
+}
+
+@media (max-width: 520px) {
+  .theme-toggle {
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+}

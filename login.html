@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXAMORA | students login</title>
+
+<style>
+  
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 24px clamp(20px, 8vw, 120px);
+    font-family: Arial, sans-serif;
+    color: white;
+    background:
+        linear-gradient(90deg, rgba(7, 11, 45, 0.08), rgba(7, 11, 45, 0.24) 48%, rgba(7, 11, 45, 0.54)),
+        url("/static/campus-dreams.png") center / cover no-repeat fixed;
+    overflow-x: hidden;
+}
+
+body::before {
+    position: fixed;
+    top: 45%;
+    left: 18.3%;
+    z-index: 0;
+    color: #43d5f1;
+    content: "Endless Possibilities.";
+    font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+    font-size: clamp(18px, 2.1vw, 28px);
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-shadow: 0 2px 18px rgba(25, 30, 95, 0.55);
+    pointer-events: none;
+}
+
+.login-box {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 400px;
+    padding: 42px 35px;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 24px;
+    background: rgba(12, 17, 42, 0.86);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 0 45px rgba(0, 220, 255, 0.15);
+    animation: appear 0.9s ease both;
+    transition: box-shadow 0.4s, transform 0.4s;
+}
+
+.login-box:hover {
+    box-shadow: 0 0 55px rgba(139, 92, 246, 0.35);
+    transform: translateY(-4px);
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.logo {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: #67e8f9;
+    text-shadow: 0 0 18px rgba(34,211,238,0.5);
+}
+
+.subtitle {
+    text-align: center;
+    margin-top: 10px;
+    margin-bottom: 30px;
+    color: #cbd5e1;
+    font-size: 14px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 23px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 9px;
+    color: #dbeafe;
+    font-size: 14px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid #475569;
+    border-radius: 11px;
+    outline: none;
+    background: rgba(255,255,255,0.06);
+    color: white;
+    font-size: 15px;
+    transition: border 0.3s, box-shadow 0.3s,
+                background 0.3s, transform 0.3s;
+}
+
+.input-group input::placeholder {
+    color: #94a3b8;
+}
+
+.input-group input:focus {
+    border-color: #22d3ee;
+    background: rgba(34,211,238,0.08);
+    box-shadow: 0 0 15px rgba(34,211,238,0.3);
+    transform: scale(1.02);
+}
+
+.signin-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(90deg, #7c3aed, #0891b2);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.signin-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px rgba(34,211,238,0.4);
+    filter: brightness(1.15);
+}
+
+.footer {
+    margin-top: 25px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+@media (max-width: 480px) {
+    body {
+        justify-content: center;
+        padding: 16px;
+        background-position: 42% center;
+    }
+
+    @media (max-width: 850px) {
+        body::before {
+            display: none;
+        }
+    }
+
+    .login-box {
+        padding: 32px 23px;
+    }
+
+    .logo {
+        font-size: 27px;
+    }
+}
+.subtitle {
+    text-align: center;
+    line-height: 1.8;
+    color: #67e8f9;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.subtitle span {
+    color: #c4b5fd;
+    font-size: 14px;
+    font-weight: 400;
+}
+.logo {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 4px;
+
+    background: linear-gradient(
+        90deg,
+        #facc15,
+        #ffffff,
+        #f59e0b,
+        #facc15
+    );
+
+    background-size: 200% auto;
+    color: transparent;
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    animation: logoShine 4s linear infinite;
+    text-shadow: 0 0 18px rgba(250, 204, 21, 0.2);
+}
+
+@keyframes logoShine {
+    to {
+        background-position: 200% center;
+    }
+}
+/* Futuristic EXAMORA logo */
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 5px;
+}
+
+/* Main subtitle */
+.subtitle {
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+}
+
+/* Student ID and Password labels */
+.input-group label {
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Input text and buttons */
+input, button, select {
+    font-family: 'Poppins', sans-serif;
+}
+.input-group select {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid #475569;
+    border-radius: 11px;
+    outline: none;
+    background: #111827;
+    color: white;
+    font-size: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<main class="login-box">
+
+    <div class="logo">EXAMORA</div>
+    <p class="subtitle">Your academic journey starts here.</p>
+
+    <form id="loginForm">
+
+        <div class="input-group">
+            <label for="role">Account type</label>
+            <select id="role" name="role">
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="username" id="usernameLabel">Student ID</label>
+            <input
+                type="text"
+                id="username"
+                placeholder="Enter your student ID"
+                required
+            >
+        </div>
+
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+        </div>
+
+        <button class="signin-btn" type="submit">
+            Sign In &rarr;
+        </button>
+
+    <p class="footer">
+        &copy; 2026 EXAMORA Student Portal
+    </p>
+
+</main>
+
+
+<script>
+
+const roleSelect = document.getElementById("role");
+const usernameLabel = document.getElementById("usernameLabel");
+const usernameInput = document.getElementById("username");
+
+roleSelect.addEventListener("change", function() {
+    const isStudent = roleSelect.value === "student";
+    usernameLabel.textContent = isStudent ? "Student ID" : "Username";
+    usernameInput.placeholder = isStudent ? "Enter your student ID" : "Enter your username";
+});
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const role = roleSelect.value;
+    const username = usernameInput.value.trim();
+    const password = document.getElementById("password").value;
+
+    try {
+
+        const response = await fetch("/api/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                role: role,
+                username: username,
+                password: password
+            })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+            const nextPath = new URLSearchParams(window.location.search).get("next");
+            const allowedPaths = {
+                student: ["/dashboard", "/attendance", "/attendance.html", "/curriculum", "/curriculum.html", "/timetable", "/feedback"],
+                teacher: ["/teachers.html", "/teacher", "/attendance", "/attendance.html"],
+                admin: ["/admin", "/admin.html"]
+            };
+            let destination = role === "student" ? "/dashboard" : role === "teacher" ? "/teachers.html" : "/admin";
+            if (nextPath && allowedPaths[role]) {
+                try {
+                    const target = new URL(nextPath, window.location.origin);
+                    if (target.origin === window.location.origin && allowedPaths[role].includes(target.pathname)) {
+                        destination = target.pathname + target.search;
+                    }
+                } catch (error) {
+                    destination = role === "student" ? "/dashboard" : role === "teacher" ? "/teachers.html" : "/admin";
+                }
+            }
+            if (destination) {
+                window.location.href = destination;
+            } else {
+                alert(role.charAt(0).toUpperCase() + role.slice(1) + " login successful.");
+            }
+
+        } else {
+
+            alert(result.message || "Invalid login details.");
+
+        }
+
+    } catch (error) {
+
+        alert("Cannot connect to the server. Please try again.");
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
+
+
+
+</body>
+</html>

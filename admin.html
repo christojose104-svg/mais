@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#122a25">
+<title>EXAMORA | Administration</title>
+<style>
+:root {
+    color-scheme: light;
+    --ink: #172923;
+    --muted: #64736d;
+    --paper: #f3f6f2;
+    --line: #dce5dd;
+    --green: #17684f;
+    --green-dark: #122a25;
+    --gold: #e8b44e;
+    --red: #a63d35;
+    font-family: "Aptos", "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--paper); color: var(--ink); text-transform: uppercase; letter-spacing: .035em; }
+button, input, select, textarea { font: inherit; text-transform: inherit; }
+button { cursor: pointer; }
+.topbar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 66px; padding: 0 25px; background: var(--green-dark); color: white; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 800; letter-spacing: 1.5px; }
+.brand-mark { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 9px; background: var(--gold); color: var(--green-dark); font: 20px Georgia, serif; }
+.topbar-right { display: flex; align-items: center; gap: 15px; }
+.role-label { color: #b7c8be; font-size: 13px; }
+.logout { padding: 8px 12px; border: 1px solid #53675e; border-radius: 5px; background: transparent; color: white; }
+.logout:hover { border-color: var(--gold); color: var(--gold); }
+.layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); min-height: calc(100vh - 66px); }
+aside { padding: 24px 14px; border-right: 1px solid var(--line); background: #fff; }
+.nav-label { margin: 0 10px 12px; color: #84928a; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
+.nav { display: grid; gap: 4px; }
+.nav button { display: flex; align-items: center; width: 100%; height: 42px; padding: 4px 11px; border: 0; border-radius: 6px; background: transparent; color: #465850; text-align: left; font-size: 13px; line-height: 1.2; }
+.nav button:hover { background: #f4f7f4; color: var(--green); }
+.nav button[aria-current="page"] { background: #e8f1eb; color: var(--green); font-weight: 800; }
+main { width: min(1320px, 100%); margin: 0 auto; padding: 36px clamp(18px, 4vw, 52px) 60px; }
+.heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
+.eyebrow { margin: 0 0 8px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
+h1 { margin: 0; font: 750 40px/1.1 "Aptos Display", "Aptos", "Segoe UI", sans-serif; letter-spacing: .075em; }
+.intro { margin: 9px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.primary { padding: 10px 14px; border: 0; border-radius: 6px; background: var(--green); color: white; font-size: 13px; font-weight: 700; }
+.primary:hover { background: #10513f; }
+.secondary { padding: 9px 13px; border: 1px solid var(--line); border-radius: 6px; background: white; color: var(--ink); }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; flex-wrap: wrap; }
+.curriculum-box { margin-bottom: 18px; }
+.curriculum-box-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; }
+.curriculum-box-header h2 { margin: 0 0 5px; font-size: 19px; }
+.curriculum-box-header p { margin: 0; color: var(--muted); font-size: 12px; }
+.faculty-box { margin-bottom: 18px; }
+.faculty-box-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; flex-wrap: wrap; }
+.faculty-box-header h2 { margin: 0 0 5px; font-size: 19px; }
+.faculty-box-header p { margin: 0; color: var(--muted); font-size: 12px; }
+.faculty-box-tools { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 1 1 280px; }
+.faculty-box-tools .search { width: auto; min-width: 0; flex: 1 1 150px; }
+.semester-filters { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 18px 14px; }
+.semester-filters button { padding: 6px 9px; font-size: 11px; }
+.semester-filters button[aria-pressed="true"] { border-color: var(--green); background: #e8f1eb; color: var(--green); font-weight: 800; }
+.faculty-empty { padding: 18px; color: var(--muted); font-size: 12px; }
+.search { width: min(300px, 50vw); padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; outline: none; background: white; }
+.search:focus, input:focus, select:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px #17684f1a; outline: none; }
+.panel { overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: white; box-shadow: 0 10px 35px #18372a0a; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th { padding: 13px 15px; background: #f8faf8; color: var(--muted); font-size: 10px; letter-spacing: .8px; text-transform: uppercase; white-space: nowrap; }
+td { max-width: 360px; padding: 13px 15px; border-top: 1px solid #edf1ed; font-size: 13px; overflow-wrap: anywhere; }
+td:first-child { font-weight: 700; }
+.actions { display: flex; justify-content: flex-end; gap: 6px; white-space: nowrap; }
+.row-button { padding: 6px 9px; border: 1px solid var(--line); border-radius: 5px; background: white; color: var(--ink); font-size: 11px; }
+.row-button:hover { border-color: var(--green); color: var(--green); }
+.row-button.accept { border-color: var(--green); background: var(--green); color: white; }
+.row-button.accept:hover { border-color: var(--green-dark); background: var(--green-dark); color: white; }
+.row-button.delete:hover { border-color: var(--red); color: var(--red); }
+.empty { padding: 38px 20px; color: var(--muted); text-align: center; }
+.notice { display: none; margin: 0 0 15px; padding: 11px 13px; border-radius: 6px; font-size: 13px; }
+.notice.show { display: block; }
+.notice.error { background: #fae9e6; color: var(--red); }
+.notice.success { background: #e8f1eb; color: var(--green); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 13px; margin-bottom: 20px; }
+.stat {
+    position: relative;
+    overflow: hidden;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: white;
+    opacity: 0;
+    transform: translateY(12px);
+    animation: stat-enter .45s ease forwards;
+    animation-delay: calc(var(--stat-index, 0) * 65ms);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.stat::after {
+    position: absolute;
+    right: -28px;
+    bottom: -38px;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: #17684f0b;
+    content: "";
+}
+.stat:hover {
+    transform: translateY(-3px);
+    border-color: #b9cfc4;
+    box-shadow: 0 12px 28px #18372a12;
+}
+.stat span { color: var(--muted); font-size: 12px; font-weight: 700; }
+.stat strong { display: block; margin-top: 7px; color: var(--green-dark); font: 750 31px "Aptos Display", "Aptos", "Segoe UI", sans-serif; letter-spacing: .04em; }
+
+@keyframes stat-enter {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stat { opacity: 1; transform: none; animation: none; transition: none; }
+}
+
+.form-dialog { width: min(590px, calc(100% - 28px)); max-height: 90vh; overflow-y: auto; padding: 0; border: 0; border-radius: 10px; box-shadow: 0 25px 90px #102b2580; }
+.form-dialog::backdrop { background: #102b2580; backdrop-filter: blur(2px); }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+.dialog-head h2 { margin: 0; font: 700 22px "Aptos Display", "Aptos", "Segoe UI", sans-serif; letter-spacing: .055em; }
+.close { border: 0; background: transparent; color: var(--muted); font-size: 24px; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; padding: 20px 22px; }
+.field { display: grid; align-content: start; gap: 6px; }
+.field.wide { grid-column: 1 / -1; }
+.field label { color: var(--muted); font-size: 12px; font-weight: 700; }
+.field input, .field select, .field textarea { min-width: 0; padding: 10px 11px; border: 1px solid var(--line); border-radius: 5px; background: white; text-transform: none; }
+.field textarea { min-height: 85px; resize: vertical; }
+.form-hint { grid-column: 1 / -1; margin: -3px 0 0; color: var(--muted); font-size: 11px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 9px; grid-column: 1 / -1; padding-top: 5px; }
+.settings-form { display: grid; gap: 14px; max-width: 620px; padding: 22px; }
+.settings-form label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.settings-form input { padding: 11px; border: 1px solid var(--line); border-radius: 6px; }
+@media (max-width: 850px) {
+    .layout { grid-template-columns: 205px minmax(0, 1fr); }
+    aside { position: sticky; top: 66px; z-index: 2; align-self: start; height: calc(100vh - 66px); overflow-y: auto; padding: 20px 10px; }
+    .nav { display: grid; overflow: visible; }
+    main { min-width: 0; padding: 27px 18px 50px; }
+}
+@media (max-width: 620px) {
+    .role-label { display: none; }
+    .topbar { padding: 0 16px; }
+    h1 { font-size: 30px; }
+    .heading { align-items: start; flex-direction: column; }
+    .form { grid-template-columns: 1fr; }
+    .field.wide, .form-hint, .form-actions { grid-column: auto; }
+    .toolbar { align-items: stretch; flex-direction: column; }
+    .search { width: 100%; }
+}
+@media (max-width: 460px) {
+    .layout { grid-template-columns: 155px minmax(0, 1fr); }
+    aside { padding: 16px 7px; }
+    .nav-label { margin-left: 7px; font-size: 9px; }
+    .nav button { padding-right: 8px; padding-left: 8px; font-size: 11px; line-height: 1.35; }
+    main { padding-right: 12px; padding-left: 12px; }
+    .cards { grid-template-columns: 1fr; }
+}
+</style>
+<link rel="stylesheet" href="/static/dark-mode.css">
+<script src="/static/dark-mode.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">E</span> EXAMORA</div>
+    <div class="topbar-right"><span class="role-label">Administration control center</span><button class="logout" id="logoutButton" type="button">Sign out</button></div>
+</header>
+<div class="layout">
+    <aside aria-label="Administration navigation">
+        <p class="nav-label">Workspace</p>
+        <nav class="nav" id="adminNav">
+            <button type="button" data-page="overview" aria-current="page">Overview</button>
+            <button type="button" data-page="students">Student management</button>
+            <button type="button" data-page="faculty">Faculty management</button>
+            <button type="button" data-page="leave">Teacher leave requests</button>
+            <button type="button" data-page="exams">Examinations</button>
+            <button type="button" data-page="timetable">Timetable</button>
+            <button type="button" data-page="curriculum">Courses</button>
+            <button type="button" data-page="attendance">Attendance</button>
+            <button type="button" data-page="teacherAttendance">Teacher attendance</button>
+            <button type="button" data-page="results">Results</button>
+            <button type="button" data-page="announcements">Notifications</button>
+            <button type="button" data-page="events">Events</button>
+            <button type="button" data-page="feedback">Student feedback</button>
+            <button type="button" data-page="complaints">Complaints &amp; support</button>
+            <button type="button" data-page="settings">Settings</button>
+        </nav>
+    </aside>
+    <main>
+        <section class="heading">
+            <div><p class="eyebrow" id="pageEyebrow">Admin control center</p><h1 id="pageTitle">Overview</h1><p class="intro" id="pageIntro">Monitor the EXAMORA academic workspace.</p></div>
+            <button class="primary" id="addButton" type="button" hidden>Add record</button>
+        </section>
+        <div class="notice" id="notice" role="status"></div>
+        <div id="pageContent" aria-live="polite"></div>
+    </main>
+</div>
+<dialog class="form-dialog" id="recordDialog">
+    <div class="dialog-head"><h2 id="dialogTitle">Add record</h2><button class="close" id="closeDialog" type="button" aria-label="Close">&times;</button></div>
+    <form class="form" id="recordForm"></form>
+</dialog>
+<script>
+const state = {
+    page: "overview",
+    records: [],
+    students: [],
+    exams: [],
+    teachers: [],
+    programs: [],
+    curriculum: [],
+    editingId: null,
+    dialogPage: null,
+    dialogFaculty: ""
+};
+const hiddenAdminPrograms = new Set(["masters"]);
+function isAdminProgramVisible(program) {
+    return !hiddenAdminPrograms.has(String(program || "").trim().toLocaleLowerCase());
+}
+const pageContent = document.getElementById("pageContent");
+const notice = document.getElementById("notice");
+const dialog = document.getElementById("recordDialog");
+const form = document.getElementById("recordForm");
+
+const pages = {
+    overview: { title: "Overview", intro: "Monitor the EXAMORA academic workspace." },
+    students: { title: "Student management", intro: "Create and maintain student profiles and access." },
+    faculty: { title: "Faculty management", intro: "View course instructors in separate faculty panels and manage teacher login accounts." },
+    curriculum: { title: "Courses", intro: "Browse and manage courses by faculty and semester." },
+    leave: { title: "Teacher leave requests", intro: "Review and approve or reject teacher leave requests." },
+    exams: { title: "Examinations", intro: "Maintain exam schedules, registration deadlines, and locations." },
+    timetable: { title: "Timetable", intro: "Create and manage weekly class times and rooms in separate faculty timetables." },
+    attendance: { title: "Attendance", intro: "Review, correct, or remove attendance records." },
+    teacherAttendance: { title: "Teacher attendance", intro: "Record and manage daily teacher attendance." },
+    results: { title: "Results", intro: "Record and manage student examination results." },
+    announcements: { title: "Notifications", intro: "Publish updates for students, teachers, or everyone." },
+    events: { title: "Events", intro: "Manage upcoming academic and campus events." },
+    feedback: { title: "Student feedback", intro: "Review student feedback and remove inappropriate or resolved entries." },
+    complaints: { title: "Complaints & support", intro: "Review student support requests and respond to open issues." },
+    settings: { title: "Settings", intro: "Update general institution and academic-year settings." }
+};
+
+const configs = {
+    students: {
+        endpoint: "/api/admin/students", id: "student_id", addLabel: "Add student",
+        columns: [["Student", row => `${row.name} · ${row.student_id}`], ["Email", "email"], ["Faculty", "course"], ["Created", "created_at"]],
+        create: [["name", "Full name", "text", true], ["email", "Email", "email"], ["course", "Faculty", "data-select", true, "programs"], ["password", "Temporary password", "password", true]],
+        edit: [["name", "Full name", "text", true], ["email", "Email", "email"], ["course", "Faculty", "data-select", true, "programs"], ["password", "New password (optional)", "password"]]
+    },
+    faculty: {
+        endpoint: "/api/admin/teachers", id: "username", addLabel: "Add teacher",
+        columns: [["Teacher", row => `${row.name} · ${row.username}`], ["Email", "email"], ["Faculty", "faculty"], ["Subject", "subject"], ["Created", "created_at"]],
+        create: [["username", "Username", "text", true], ["name", "Full name", "text", true], ["email", "Email", "email"], ["faculty", "Faculty", "data-select", true, "programs"], ["subject", "Subject", "text"], ["password", "Temporary password", "password", true]],
+        edit: [["name", "Full name", "text", true], ["email", "Email", "email"], ["faculty", "Faculty", "data-select", true, "programs"], ["subject", "Subject", "text"], ["password", "New password (optional)", "password"]]
+    },
+    curriculum: {
+        endpoint: "/api/admin/curriculum", id: "id", addLabel: "Add course",
+        columns: [],
+        create: [["program", "Faculty", "data-select", true, "programs"], ["semester", "Semester", "select", true, ["1", "2", "3", "4"]], ["course_code", "Course code", "text"], ["subject", "Subject name", "text", true], ["teacher_username", "Teacher account (optional)", "data-select", false, "teachers"], ["professor_name", "Teacher name", "text", true]],
+        edit: [["program", "Faculty", "data-select", true, "programs"], ["semester", "Semester", "select", true, ["1", "2", "3", "4"]], ["course_code", "Course code", "text"], ["subject", "Subject name", "text", true], ["teacher_username", "Teacher account (optional)", "data-select", false, "teachers"], ["professor_name", "Teacher name", "text", true]]
+    },
+    exams: {
+        endpoint: "/api/admin/exams", id: "code", addLabel: "Add examination",
+        columns: [["Course", row => `${row.code} · ${row.name}`], ["Date", "exam_date"], ["Time", "exam_time"], ["Location", "location"], ["Registrants", "registrants"]],
+        create: [["program", "Faculty", "data-select", true, "programs"], ["code", "Course code", "text", true], ["name", "Exam name", "text", true], ["exam_date", "Exam date", "date", true], ["exam_time", "Time", "time", true], ["location", "Location", "text", true], ["registration_deadline", "Registration deadline", "date", true], ["cancellation_deadline", "Cancellation deadline", "date", true], ["duration", "Duration", "text", true]],
+        edit: [["program", "Faculty", "data-select", true, "programs"], ["name", "Exam name", "text", true], ["exam_date", "Exam date", "date", true], ["exam_time", "Time", "time", true], ["location", "Location", "text", true], ["registration_deadline", "Registration deadline", "date", true], ["cancellation_deadline", "Cancellation deadline", "date", true], ["duration", "Duration", "text", true]]
+    },
+    timetable: {
+        endpoint: "/api/admin/timetable", id: "id", addLabel: null,
+        columns: [["Faculty", "program"], ["Semester", row => `Semester ${row.semester}`], ["Day", "day"], ["Time", row => `${row.start_time}–${row.end_time}`], ["Subject", row => `${row.course_code ? `${row.course_code} · ` : ""}${row.subject}`], ["Teacher", "teacher"], ["Room", "room"]],
+        create: [["program", "Faculty", "data-select", true, "programs"], ["semester", "Semester", "select", true, ["1", "2", "3", "4"]], ["subject", "Subject", "curriculum-subject", true], ["day", "Day", "select", true, ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]], ["start_time", "Start time", "time", true], ["end_time", "End time", "time", true], ["teacher", "Teacher", "teacher", true], ["room", "Room", "text", true]],
+        edit: [["program", "Faculty", "data-select", true, "programs"], ["semester", "Semester", "select", true, ["1", "2", "3", "4"]], ["subject", "Subject", "curriculum-subject", true], ["day", "Day", "select", true, ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]], ["start_time", "Start time", "time", true], ["end_time", "End time", "time", true], ["teacher", "Teacher", "teacher", true], ["room", "Room", "text", true]]
+    },
+    attendance: {
+        endpoint: "/api/admin/attendance", id: "id", addLabel: null,
+        columns: [["Student", row => `${row.student_name} · ${row.student_id}`], ["Subject", "subject"], ["Date", "date"], ["Room", "room"], ["Status", "status"]],
+        edit: [["subject", "Subject", "text", true], ["date", "Date", "date", true], ["room", "Room", "text", true], ["status", "Status", "select", true, ["Present", "Absent"]]]
+    },
+    teacherAttendance: {
+        endpoint: "/api/admin/teacher-attendance", id: "id", addLabel: "Record teacher attendance",
+        columns: [["Teacher", row => `${row.teacher_name} · ${row.teacher_username}`], ["Date", "date"], ["Status", "status"], ["Check in", "check_in_time"], ["Check out", "check_out_time"], ["Note", "note"]],
+        create: [["teacher_username", "Teacher", "data-select", true, "teachers"], ["date", "Date", "date", true], ["status", "Status", "select", true, ["Present", "Absent"]], ["check_in_time", "Check-in time", "time"], ["check_out_time", "Check-out time", "time"], ["note", "Note", "textarea"]],
+        edit: [["teacher_username", "Teacher", "data-select", true, "teachers"], ["date", "Date", "date", true], ["status", "Status", "select", true, ["Present", "Absent"]], ["check_in_time", "Check-in time", "time"], ["check_out_time", "Check-out time", "time"], ["note", "Note", "textarea"]]
+    },
+    results: {
+        endpoint: "/api/admin/results", id: "id", addLabel: "Add result",
+        columns: [["Student", row => `${row.student_name} · ${row.student_id}`], ["Examination", row => `${row.exam_name} · ${row.exam_code}`], ["Score", "score"], ["Grade", "grade"], ["Updated", "updated_at"]],
+        create: [["student_id", "Student", "data-select", true, "students"], ["exam_code", "Examination", "data-select", true, "exams"], ["score", "Score (0–100)", "number", true], ["grade", "Grade", "text", true], ["remarks", "Remarks", "textarea"]],
+        edit: [["score", "Score (0–100)", "number", true], ["grade", "Grade", "text", true], ["remarks", "Remarks", "textarea"]]
+    },
+    announcements: {
+        endpoint: "/api/admin/announcements", id: "id", addLabel: "Publish notification",
+        columns: [["Title", "title"], ["Message", "message"], ["Audience", "audience"], ["Published", "created_at"]],
+        create: [["title", "Title", "text", true], ["message", "Message", "textarea", true], ["audience", "Audience", "select", true, ["everyone", "students", "teachers"]]],
+        edit: [["title", "Title", "text", true], ["message", "Message", "textarea", true], ["audience", "Audience", "select", true, ["everyone", "students", "teachers"]]]
+    },
+    events: {
+        endpoint: "/api/admin/events", id: "id", addLabel: "Add event",
+        columns: [["Event", "title"], ["Date", "event_date"], ["Location", "location"], ["Description", "description"]],
+        create: [["title", "Title", "text", true], ["event_date", "Date", "date", true], ["location", "Location", "text"], ["description", "Description", "textarea"]],
+        edit: [["title", "Title", "text", true], ["event_date", "Date", "date", true], ["location", "Location", "text"], ["description", "Description", "textarea"]]
+    },
+    feedback: {
+        endpoint: "/api/admin/feedback", id: "id", addLabel: null, readOnly: true,
+        columns: [["Student", row => `${row.student_name} · ${row.student_id}`], ["Rating", row => `${row.rating} / 5`], ["Feedback", "comments"], ["Submitted", "created_at"]]
+    },
+    leave: {
+        endpoint: "/api/admin/leave-requests", id: "id", addLabel: null, delete: false,
+        columns: [["Teacher", row => `${row.teacher_name} · ${row.teacher_username}`], ["From", "start_date"], ["To", "end_date"], ["Reason", "reason"], ["Status", "status"], ["Submitted", "created_at"]],
+        edit: [["status", "Request status", "select", true, ["Pending", "Approved", "Rejected"]]]
+    },
+    complaints: {
+        endpoint: "/api/admin/complaints", id: "id", addLabel: null, delete: false,
+        columns: [["Student", row => `${row.student_name} · ${row.student_id}`], ["Category", "category"], ["Subject", "subject"], ["Issue", "message"], ["Status", "status"], ["Admin reply", "admin_reply"], ["Submitted", "created_at"]],
+        edit: [["status", "Request status", "select", true, ["Open", "In review", "Resolved"]], ["admin_reply", "Reply to student", "textarea"]]
+    }
+};
+
+async function requestJson(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message || "The request could not be completed.");
+    return result;
+}
+
+function showNotice(message, type = "success") {
+    notice.textContent = message;
+    notice.className = `notice show ${type}`;
+}
+
+function setCurrentPage(page) {
+    state.page = page;
+    document.querySelectorAll("#adminNav button[data-page]").forEach(button => {
+        if (button.dataset.page === page) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+    });
+    document.getElementById("pageTitle").textContent = pages[page].title;
+    document.getElementById("pageIntro").textContent = pages[page].intro;
+    document.getElementById("addButton").hidden =
+        !configs[page]?.addLabel || ["faculty", "students", "exams", "curriculum"].includes(page);
+    document.getElementById("addButton").textContent = configs[page]?.addLabel || "";
+    notice.className = "notice";
+    loadPage(page);
+}
+
+function createStat(label, value) {
+    const card = document.createElement("article");
+    card.className = "stat";
+    const title = document.createElement("span");
+    title.textContent = label;
+    const number = document.createElement("strong");
+    const rawValue = typeof value === "number" ? value : Number(String(value).replace(/,/g, ""));
+    if (Number.isFinite(rawValue) && String(value).trim() !== "") {
+        number.textContent = "0";
+        card.style.setProperty("--stat-target", String(rawValue));
+        card.dataset.animatedValue = String(rawValue);
+    } else {
+        number.textContent = value;
+    }
+    card.append(title, number);
+    return card;
+}
+
+async function renderOverview() {
+    const metrics = await requestJson("/api/admin/overview");
+    const cards = document.createElement("section");
+    cards.className = "cards";
+    [
+        ["Students", metrics.students],
+        ["Faculty", metrics.teachers],
+        ["Examinations", metrics.exams],
+        ["Exam registrations", metrics.registrations],
+        ["Feedback average", `${metrics.average_rating} / 5`],
+        ["Results recorded", metrics.results],
+        ["Teachers present today", metrics.teachers_present_today],
+        ["Teacher attendance today", metrics.teacher_attendance_today],
+        ["Upcoming exams", metrics.upcoming_exams]
+    ].forEach(([label, value], index) => {
+        const card = createStat(label, value);
+        card.style.setProperty("--stat-index", index);
+        cards.append(card);
+    });
+
+    pageContent.replaceChildren(cards);
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        cards.querySelectorAll(".stat[data-animated-value]").forEach(card => {
+            const number = card.querySelector("strong");
+            const target = Number(card.dataset.animatedValue);
+            const decimal = String(target).includes(".") ? 1 : 0;
+            const startedAt = performance.now();
+            const duration = 700;
+            const step = now => {
+                const progress = Math.min((now - startedAt) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = target * eased;
+                number.textContent = decimal
+                    ? current.toFixed(decimal)
+                    : Math.round(current).toLocaleString();
+                if (progress < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        });
+    } else {
+        cards.querySelectorAll(".stat[data-animated-value]").forEach(card => {
+            card.querySelector("strong").textContent = Number(card.dataset.animatedValue).toLocaleString();
+        });
+    }
+}
+
+function cellValue(record, column) {
+    const value = typeof column[1] === "function" ? column[1](record) : record[column[1]];
+    return value === null || value === undefined || value === "" ? "—" : String(value);
+}
+
+function teacherCredentialsForForm(name, faculty) {
+    const prefixes = {
+        informatics: "STU",
+        mechanics: "STUM",
+        "public administration": "STUP",
+        "civil engineering": "STUC"
+    };
+    const prefix = prefixes[String(faculty || "").trim().toLocaleLowerCase()];
+    const parts = String(name || "").replace(/^prof(?:essor)?\.?\s*/i, "")
+        .match(/[a-z0-9]+/gi) || [];
+    if (!prefix || parts.length < 2) return null;
+    const first = parts[0].toLocaleLowerCase();
+    const last = parts[parts.length - 1].toLocaleLowerCase();
+    return {username: `${prefix}${first}`, password: `${first}.${last}`};
+}
+
+function renderTeacherAttendanceManagement(records) {
+    renderTable("teacherAttendance", records);
+    const today = new Date().toISOString().slice(0, 10);
+    const todayRecords = records.filter(record => record.date === today);
+    const present = todayRecords.filter(record => record.status === "Present").length;
+    const absent = todayRecords.filter(record => record.status === "Absent").length;
+    const cards = document.createElement("section");
+    cards.className = "cards";
+    [
+        ["Teachers recorded today", todayRecords.length],
+        ["Present today", present],
+        ["Absent today", absent],
+        ["Recent attendance entries", records.length]
+    ].forEach(([label, value], index) => {
+        const card = createStat(label, value);
+        card.style.setProperty("--stat-index", index);
+        cards.append(card);
+    });
+    pageContent.insertBefore(cards, pageContent.firstChild);
+}
+
+function renderTable(page, records) {
+    const config = configs[page];
+    const wrapper = document.createElement("section");
+    wrapper.className = "panel";
+    const toolbar = document.createElement("div");
+    toolbar.className = "toolbar";
+    toolbar.style.padding = "15px";
+    toolbar.style.margin = "0";
+    const search = document.createElement("input");
+    search.type = "search";
+    search.className = "search";
+    search.placeholder = "Filter this list...";
+    search.setAttribute("aria-label", "Filter records");
+    const count = document.createElement("span");
+    count.style.color = "var(--muted)";
+    count.style.fontSize = "12px";
+    toolbar.append(search, count);
+    wrapper.append(toolbar);
+
+    const tableWrap = document.createElement("div");
+    tableWrap.className = "table-wrap";
+    const table = document.createElement("table");
+    const thead = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    config.columns.forEach(column => {
+        const th = document.createElement("th");
+        th.textContent = column[0];
+        headRow.append(th);
+    });
+    if (!config.readOnly || page === "feedback") {
+        const th = document.createElement("th");
+        th.textContent = "Actions";
+        headRow.append(th);
+    }
+    thead.append(headRow);
+    const tbody = document.createElement("tbody");
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No records found.";
+    function drawRows() {
+        const query = search.value.trim().toLowerCase();
+        const filtered = records.filter(record => config.columns.some(column =>
+            cellValue(record, column).toLowerCase().includes(query)
+        ));
+        tbody.replaceChildren();
+        count.textContent = `${filtered.length} record${filtered.length === 1 ? "" : "s"}`;
+        empty.hidden = filtered.length !== 0;
+        for (const record of filtered) {
+            const row = document.createElement("tr");
+            config.columns.forEach(column => {
+                const td = document.createElement("td");
+                td.textContent = cellValue(record, column);
+                row.append(td);
+            });
+            if (!config.readOnly || page === "feedback") {
+                const actionCell = document.createElement("td");
+                const actions = document.createElement("div");
+                actions.className = "actions";
+                if (!config.readOnly) {
+                    const edit = document.createElement("button");
+                    edit.type = "button";
+                    edit.className = "row-button";
+                    edit.textContent = "Edit";
+                    edit.dataset.action = "edit";
+                    edit.addEventListener("click", () => openRecordDialog(page, record));
+                    actions.append(edit);
+                }
+                if (page === "leave" && record.status === "Pending") {
+                    const accept = document.createElement("button");
+                    accept.type = "button";
+                    accept.className = "row-button accept";
+                    accept.textContent = "Accept";
+                    accept.setAttribute("aria-label", `Accept leave request from ${record.teacher_name}`);
+                    accept.addEventListener("click", () => updateLeaveRequestStatus(record, "Approved"));
+                    actions.append(accept);
+                }
+                if (config.delete !== false) {
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "row-button delete";
+                    remove.textContent = "Delete";
+                    remove.dataset.action = "delete";
+                    remove.addEventListener("click", () => deleteRecord(page, record));
+                    actions.append(remove);
+                }
+                actionCell.append(actions);
+                row.append(actionCell);
+            }
+            tbody.append(row);
+        }
+    }
+    search.addEventListener("input", drawRows);
+    drawRows();
+    table.append(thead, tbody);
+    tableWrap.append(table);
+    wrapper.append(tableWrap, empty);
+    pageContent.replaceChildren(wrapper);
+}
+
+function renderStudentManagement() {
+    const visiblePrograms = state.programs.filter(isAdminProgramVisible);
+    const panels = visiblePrograms.map(program => {
+        const students = state.students.filter(student =>
+            String(student.course || "").trim().toLocaleLowerCase() === program.toLocaleLowerCase()
+        );
+        const panel = document.createElement("section");
+        panel.className = "panel faculty-box";
+        const heading = document.createElement("div");
+        heading.className = "faculty-box-header";
+        const headingText = document.createElement("div");
+        const title = document.createElement("h2");
+        title.textContent = program;
+        const description = document.createElement("p");
+        description.textContent = `${students.length} student${students.length === 1 ? "" : "s"}`;
+        headingText.append(title, description);
+        const controls = document.createElement("div");
+        controls.className = "faculty-box-tools";
+        const search = document.createElement("input");
+        search.type = "search";
+        search.className = "search";
+        search.placeholder = `Filter ${program} students...`;
+        search.setAttribute("aria-label", `Filter ${program} students`);
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.className = "primary";
+        addButton.textContent = "Add student";
+        addButton.addEventListener("click", () => openRecordDialog("students", null, program));
+        controls.append(search, addButton);
+        heading.append(headingText, controls);
+
+        const tableWrap = document.createElement("div");
+        tableWrap.className = "table-wrap";
+        const table = document.createElement("table");
+        const head = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        ["Student", "Email", "Created", "Actions"].forEach(label => {
+            const cell = document.createElement("th");
+            cell.textContent = label;
+            headerRow.append(cell);
+        });
+        head.append(headerRow);
+        const body = document.createElement("tbody");
+        const drawStudents = () => {
+            const query = search.value.trim().toLocaleLowerCase();
+            const filteredStudents = students.filter(student =>
+                [student.name, student.student_id, student.email, student.created_at]
+                    .some(value => String(value || "").toLocaleLowerCase().includes(query))
+            );
+            body.replaceChildren();
+            filteredStudents.forEach(student => {
+                const row = document.createElement("tr");
+                [`${student.name} · ${student.student_id}`, student.email, student.created_at]
+                    .forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value || "—";
+                        row.append(cell);
+                    });
+                const actionCell = document.createElement("td");
+                const actions = document.createElement("div");
+                actions.className = "actions";
+                const edit = document.createElement("button");
+                edit.type = "button";
+                edit.className = "row-button";
+                edit.textContent = "Edit";
+                edit.addEventListener("click", () => openRecordDialog("students", student));
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "row-button delete";
+                remove.textContent = "Delete";
+                remove.addEventListener("click", () => deleteRecord("students", student));
+                actions.append(edit, remove);
+                actionCell.append(actions);
+                row.append(actionCell);
+                body.append(row);
+            });
+            if (!filteredStudents.length) {
+                const row = document.createElement("tr");
+                const empty = document.createElement("td");
+                empty.className = "empty";
+                empty.colSpan = 4;
+                empty.textContent = students.length ? "No students match your search." : "No students in this faculty yet.";
+                row.append(empty);
+                body.append(row);
+            }
+        };
+        search.addEventListener("input", drawStudents);
+        drawStudents();
+        table.append(head, body);
+        tableWrap.append(table);
+        panel.append(heading, tableWrap);
+        return panel;
+    });
+    pageContent.replaceChildren(...panels);
+}
+
+function renderExamManagement() {
+    const visiblePrograms = state.programs.filter(isAdminProgramVisible);
+    const knownPrograms = new Set(visiblePrograms.map(program => program.toLocaleLowerCase()));
+    const renderExamBox = (program, exams) => {
+        const panel = document.createElement("section");
+        panel.className = "panel faculty-box";
+        const heading = document.createElement("div");
+        heading.className = "faculty-box-header";
+        const headingText = document.createElement("div");
+        const title = document.createElement("h2");
+        title.textContent = program;
+        const description = document.createElement("p");
+        description.textContent = `${exams.length} examination${exams.length === 1 ? "" : "s"}`;
+        headingText.append(title, description);
+        const controls = document.createElement("div");
+        controls.className = "faculty-box-tools";
+        const search = document.createElement("input");
+        search.type = "search";
+        search.className = "search";
+        search.placeholder = `Filter ${program} exams...`;
+        search.setAttribute("aria-label", `Filter ${program} examinations`);
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.className = "primary";
+        addButton.textContent = "Add examination";
+        addButton.addEventListener("click", () =>
+            openRecordDialog("exams", null, knownPrograms.has(program.toLocaleLowerCase()) ? program : "")
+        );
+        controls.append(search, addButton);
+        heading.append(headingText, controls);
+
+        const tableWrap = document.createElement("div");
+        tableWrap.className = "table-wrap";
+        const table = document.createElement("table");
+        const head = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        ["Course", "Date", "Time", "Hall", "Registrants", "Actions"].forEach(label => {
+            const cell = document.createElement("th");
+            cell.textContent = label;
+            headerRow.append(cell);
+        });
+        head.append(headerRow);
+        const body = document.createElement("tbody");
+        const drawExams = () => {
+            const query = search.value.trim().toLocaleLowerCase();
+            const filteredExams = exams.filter(exam =>
+                [exam.code, exam.name, exam.exam_date, exam.exam_time, exam.location]
+                    .some(value => String(value || "").toLocaleLowerCase().includes(query))
+            );
+            body.replaceChildren();
+            filteredExams.forEach(exam => {
+                const row = document.createElement("tr");
+                [`${exam.code} · ${exam.name}`, exam.exam_date, exam.exam_time,
+                    exam.location, exam.registrants].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value || "—";
+                    row.append(cell);
+                });
+                const actionCell = document.createElement("td");
+                const actions = document.createElement("div");
+                actions.className = "actions";
+                const edit = document.createElement("button");
+                edit.type = "button";
+                edit.className = "row-button";
+                edit.textContent = "Edit";
+                edit.addEventListener("click", () => openRecordDialog("exams", exam));
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "row-button delete";
+                remove.textContent = "Delete";
+                remove.addEventListener("click", () => deleteRecord("exams", exam));
+                actions.append(edit, remove);
+                actionCell.append(actions);
+                row.append(actionCell);
+                body.append(row);
+            });
+            if (!filteredExams.length) {
+                const row = document.createElement("tr");
+                const empty = document.createElement("td");
+                empty.className = "empty";
+                empty.colSpan = 6;
+                empty.textContent = exams.length
+                    ? "No examinations match your search."
+                    : "No examinations are scheduled for this faculty yet.";
+                row.append(empty);
+                body.append(row);
+            }
+        };
+        search.addEventListener("input", drawExams);
+        drawExams();
+        table.append(head, body);
+        tableWrap.append(table);
+        panel.append(heading, tableWrap);
+        return panel;
+    };
+
+    const panels = visiblePrograms.map(program => renderExamBox(
+        program,
+        state.records.filter(exam =>
+            String(exam.program || "").trim().toLocaleLowerCase() === program.toLocaleLowerCase()
+        )
+    ));
+    const unassigned = state.records.filter(exam =>
+        !knownPrograms.has(String(exam.program || "").trim().toLocaleLowerCase())
+    );
+    if (unassigned.length) panels.push(renderExamBox("Other examinations", unassigned));
+    pageContent.replaceChildren(...panels);
+}
+
+function renderSemesterFilters(onSelect) {
+    const filters = document.createElement("div");
+    filters.className = "semester-filters";
+    const buttons = [];
+    const options = [["All semesters", null], ...[1, 2, 3, 4].map(semester => [`Semester ${semester}`, semester])];
+    options.forEach(([label, semester]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "secondary";
+        button.textContent = label;
+        button.setAttribute("aria-pressed", String(semester === null));
+        button.addEventListener("click", () => {
+            buttons.forEach(item =>
+                item.setAttribute("aria-pressed", String(item === button))
+            );
+            onSelect(semester);
+        });
+        buttons.push(button);
+        filters.append(button);
+    });
+    return filters;
+}
+
+function renderTimetableManagement(records) {
+    const renderTimetableBox = (program, entries) => {
+        const panel = document.createElement("section");
+        panel.className = "panel faculty-box";
+        const heading = document.createElement("div");
+        heading.className = "faculty-box-header";
+        const headingText = document.createElement("div");
+        const title = document.createElement("h2");
+        title.textContent = program;
+        const description = document.createElement("p");
+        description.textContent = `${entries.length} timetable entr${entries.length === 1 ? "y" : "ies"}`;
+        headingText.append(title, description);
+        const controls = document.createElement("div");
+        controls.className = "faculty-box-tools";
+        const search = document.createElement("input");
+        search.type = "search";
+        search.className = "search";
+        search.placeholder = `Filter ${program} timetable...`;
+        search.setAttribute("aria-label", `Filter ${program} timetable`);
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.className = "primary";
+        addButton.textContent = "Add timetable";
+        addButton.addEventListener("click", () => {
+            const fixedFaculty = state.programs.find(item =>
+                item.toLocaleLowerCase() === program.toLocaleLowerCase()
+            );
+            openRecordDialog("timetable", null, fixedFaculty || "");
+        });
+        controls.append(search, addButton);
+        heading.append(headingText, controls);
+
+        const tableWrap = document.createElement("div");
+        tableWrap.className = "table-wrap";
+        const table = document.createElement("table");
+        const head = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        ["Day", "Semester", "Time", "Subject", "Teacher", "Room", "Actions"].forEach(label => {
+            const cell = document.createElement("th");
+            cell.textContent = label;
+            headerRow.append(cell);
+        });
+        head.append(headerRow);
+        const body = document.createElement("tbody");
+        let selectedSemester = null;
+        const drawEntries = () => {
+            const query = search.value.trim().toLocaleLowerCase();
+            const filtered = entries.filter(entry =>
+                (selectedSemester === null || Number(entry.semester) === selectedSemester)
+                && [entry.day, entry.semester, entry.start_time, entry.end_time,
+                    entry.course_code, entry.subject, entry.teacher, entry.room]
+                    .some(value => String(value || "").toLocaleLowerCase().includes(query))
+            );
+            body.replaceChildren();
+            filtered.forEach(entry => {
+                const row = document.createElement("tr");
+                [`${entry.day}`, `Semester ${entry.semester}`,
+                    `${entry.start_time}–${entry.end_time}`,
+                    `${entry.course_code ? `${entry.course_code} · ` : ""}${entry.subject}`,
+                    entry.teacher, entry.room]
+                    .forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value || "—";
+                        row.append(cell);
+                    });
+                const actionCell = document.createElement("td");
+                const actions = document.createElement("div");
+                actions.className = "actions";
+                const edit = document.createElement("button");
+                edit.type = "button";
+                edit.className = "row-button";
+                edit.textContent = "Edit";
+                edit.addEventListener("click", () => openRecordDialog("timetable", entry, entry.program));
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "row-button delete";
+                remove.textContent = "Delete";
+                remove.addEventListener("click", () => deleteRecord("timetable", entry));
+                actions.append(edit, remove);
+                actionCell.append(actions);
+                row.append(actionCell);
+                body.append(row);
+            });
+            if (!filtered.length) {
+                const row = document.createElement("tr");
+                const empty = document.createElement("td");
+                empty.className = "empty";
+                empty.colSpan = 7;
+                empty.textContent = entries.length
+                    ? "No timetable entries match your search."
+                    : `No ${program} timetable entries yet.`;
+                row.append(empty);
+                body.append(row);
+            }
+        };
+        search.addEventListener("input", drawEntries);
+        const semesterFilters = renderSemesterFilters(semester => {
+            selectedSemester = semester;
+            drawEntries();
+        });
+        drawEntries();
+        table.append(head, body);
+        tableWrap.append(table);
+        panel.append(heading, semesterFilters, tableWrap);
+        return panel;
+    };
+
+    const visiblePrograms = state.programs.filter(isAdminProgramVisible);
+    const knownPrograms = new Set(visiblePrograms.map(program => program.toLocaleLowerCase()));
+    const panels = visiblePrograms.map(program => renderTimetableBox(
+        program,
+        records.filter(entry =>
+            String(entry.program || "").trim().toLocaleLowerCase() === program.toLocaleLowerCase()
+        )
+    ));
+    const unassigned = records.filter(entry =>
+        !knownPrograms.has(String(entry.program || "").trim().toLocaleLowerCase())
+    );
+    if (unassigned.length) panels.push(renderTimetableBox("Other timetables", unassigned));
+    pageContent.replaceChildren(...panels);
+}
+
+function renderCurriculumCatalog(courses) {
+    courses = courses.filter(course => isAdminProgramVisible(course.program));
+    const groups = new Map(
+        state.programs.filter(isAdminProgramVisible).map(program => [program, []])
+    );
+    courses.forEach(course => {
+        if (!groups.has(course.program)) groups.set(course.program, []);
+        groups.get(course.program).push(course);
+    });
+    const panels = [];
+    groups.forEach((items, program) => {
+        const panel = document.createElement("section");
+        panel.className = "panel curriculum-box";
+        const heading = document.createElement("div");
+        heading.className = "curriculum-box-header";
+        const text = document.createElement("div");
+        const title = document.createElement("h2");
+        title.textContent = program;
+        const description = document.createElement("p");
+        description.textContent = `${items.length} course${items.length === 1 ? "" : "s"} · edit or remove curriculum entries`;
+        text.append(title, description);
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.className = "primary";
+        addButton.textContent = "Add course";
+        addButton.addEventListener("click", () => openRecordDialog("curriculum", null, program));
+        heading.append(text, addButton);
+
+        const tableWrap = document.createElement("div");
+        tableWrap.className = "table-wrap";
+        const table = document.createElement("table");
+        const head = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        ["Semester", "Course code", "Subject", "Teacher", "Actions"].forEach(label => {
+            const cell = document.createElement("th");
+            cell.textContent = label;
+            headerRow.append(cell);
+        });
+        head.append(headerRow);
+        const body = document.createElement("tbody");
+        let selectedSemester = null;
+        const drawCourses = () => {
+            const filtered = items.filter(course =>
+                selectedSemester === null || Number(course.semester) === selectedSemester
+            );
+            body.replaceChildren();
+            filtered.forEach(course => {
+                const row = document.createElement("tr");
+                [`Semester ${course.semester}`, course.course_code, course.subject, course.professor]
+                    .forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value || "—";
+                        row.append(cell);
+                    });
+                const actionCell = document.createElement("td");
+                const actions = document.createElement("div");
+                actions.className = "actions";
+                const edit = document.createElement("button");
+                edit.type = "button";
+                edit.className = "row-button";
+                edit.textContent = "Edit";
+                edit.setAttribute("aria-label", `Edit ${course.subject} in ${program}`);
+                edit.addEventListener("click", () => openRecordDialog("curriculum", course, program));
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "row-button delete";
+                remove.textContent = "Delete";
+                remove.setAttribute("aria-label", `Delete ${course.subject} from ${program}`);
+                remove.addEventListener("click", () => deleteRecord("curriculum", course));
+                actions.append(edit, remove);
+                actionCell.append(actions);
+                row.append(actionCell);
+                body.append(row);
+            });
+            if (!filtered.length) {
+                const row = document.createElement("tr");
+                const empty = document.createElement("td");
+                empty.className = "empty";
+                empty.colSpan = 5;
+                empty.textContent = items.length
+                    ? `No ${program} courses in this semester.`
+                    : `No ${program} courses yet.`;
+                row.append(empty);
+                body.append(row);
+            }
+        };
+        const semesterFilters = renderSemesterFilters(semester => {
+            selectedSemester = semester;
+            drawCourses();
+        });
+        drawCourses();
+        table.append(head, body);
+        tableWrap.append(table);
+        panel.append(heading, semesterFilters, tableWrap);
+        panels.push(panel);
+    });
+    pageContent.replaceChildren(...panels);
+}
+
+function renderFacultyManagement() {
+    const renderFacultyBox = (program, accounts, courses) => {
+        const panel = document.createElement("section");
+        panel.className = "panel faculty-box";
+        const heading = document.createElement("div");
+        heading.className = "faculty-box-header";
+        const headingText = document.createElement("div");
+        const title = document.createElement("h2");
+        title.textContent = program;
+        const description = document.createElement("p");
+        description.textContent = "Course instructors and teacher login accounts";
+        headingText.append(title, description);
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.className = "primary";
+        addButton.textContent = "Add teacher";
+        addButton.addEventListener("click", () => {
+            if (state.programs.includes(program)) openRecordDialog("faculty", null, program);
+            else openRecordDialog("faculty");
+        });
+        heading.append(headingText, addButton);
+
+        const teacherEntries = new Map();
+        const teacherKey = name => String(name || "").trim().toLocaleLowerCase()
+            .replace(/^prof(?:essor)?\.?\s*/, "").replace(/\s+/g, " ");
+        accounts.forEach(account => {
+            const name = account.name || account.username;
+            teacherEntries.set(teacherKey(name), { name, account, subjects: new Set() });
+        });
+        courses.forEach(course => {
+            if (!course.professor || course.professor === "Unassigned") return;
+            const key = teacherKey(course.professor);
+            if (!teacherEntries.has(key)) {
+                teacherEntries.set(key, { name: course.professor, account: null, subjects: new Set() });
+            }
+            teacherEntries.get(key).subjects.add(
+                `${course.course_code ? `${course.course_code} · ` : ""}${course.subject}`
+            );
+        });
+
+        if (teacherEntries.size === 0) {
+            const empty = document.createElement("p");
+            empty.className = "faculty-empty";
+            empty.textContent = "No teachers or course instructors are listed for this faculty yet.";
+            panel.append(heading, empty);
+            return panel;
+        }
+
+        const tableWrap = document.createElement("div");
+        tableWrap.className = "table-wrap";
+        const table = document.createElement("table");
+        const head = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        ["Teacher", "Course subjects", "Account", "Actions"].forEach(label => {
+            const cell = document.createElement("th");
+            cell.textContent = label;
+            headerRow.append(cell);
+        });
+        head.append(headerRow);
+        const body = document.createElement("tbody");
+        Array.from(teacherEntries.values()).sort((a, b) => a.name.localeCompare(b.name)).forEach(entry => {
+            const row = document.createElement("tr");
+            const nameCell = document.createElement("td");
+            nameCell.textContent = entry.name;
+            const subjectsCell = document.createElement("td");
+            subjectsCell.textContent = Array.from(entry.subjects).join(", ") || "—";
+            const accountCell = document.createElement("td");
+            accountCell.textContent = entry.account
+                ? `Login account · ${entry.account.username}`
+                : "Curriculum instructor · no login account";
+            const actionCell = document.createElement("td");
+            if (entry.account) {
+                const actions = document.createElement("div");
+                actions.className = "actions";
+                const edit = document.createElement("button");
+                edit.type = "button";
+                edit.className = "row-button";
+                edit.textContent = "Edit";
+                edit.addEventListener("click", () => openRecordDialog("faculty", entry.account));
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "row-button delete";
+                remove.textContent = "Delete";
+                remove.addEventListener("click", () => deleteRecord("faculty", entry.account));
+                actions.append(edit, remove);
+                actionCell.append(actions);
+            } else {
+                actionCell.textContent = "Manage course details in Courses";
+            }
+            row.append(nameCell, subjectsCell, accountCell, actionCell);
+            body.append(row);
+        });
+        table.append(head, body);
+        tableWrap.append(table);
+        panel.append(heading, tableWrap);
+        return panel;
+    };
+
+    const visiblePrograms = state.programs.filter(isAdminProgramVisible);
+    const panels = visiblePrograms.map(program => renderFacultyBox(
+        program,
+        state.teachers.filter(teacher =>
+            String(teacher.faculty || "").trim().toLocaleLowerCase() === program.toLocaleLowerCase()
+        ),
+        state.curriculum.filter(course =>
+            course.program.toLocaleLowerCase() === program.toLocaleLowerCase()
+        )
+    ));
+    const unassigned = state.teachers.filter(teacher =>
+        !visiblePrograms.some(program =>
+            String(teacher.faculty || "").trim().toLocaleLowerCase() === program.toLocaleLowerCase()
+        )
+    );
+    if (unassigned.length) {
+        panels.push(renderFacultyBox("Unassigned faculty", unassigned, []));
+    }
+    pageContent.replaceChildren(...panels);
+}
+
+function addField(field, record, isEdit) {
+    const [key, label, type, required, choices] = field;
+    const container = document.createElement("div");
+    container.className = `field${type === "textarea" || type === "data-select" || type === "curriculum-subject" ? " wide" : ""}`;
+    const labelElement = document.createElement("label");
+    labelElement.textContent = label;
+    const id = `record-field-${key}`;
+    labelElement.htmlFor = id;
+    let input;
+    if (type === "textarea") {
+        input = document.createElement("textarea");
+    } else if (type === "curriculum-subject") {
+        input = document.createElement("select");
+        const emptyOption = document.createElement("option");
+        emptyOption.value = "";
+        emptyOption.textContent = "Choose a faculty and semester...";
+        input.append(emptyOption);
+        const program = form.elements.namedItem("program")?.value;
+        const semester = Number(form.elements.namedItem("semester")?.value);
+        state.curriculum
+            .filter(item => item.program.toLocaleLowerCase() === String(program || "").toLocaleLowerCase()
+                && Number(item.semester) === semester)
+            .forEach(item => {
+                const option = document.createElement("option");
+                option.value = item.subject;
+                option.textContent = `${item.course_code ? `${item.course_code} · ` : ""}${item.subject}`;
+                input.append(option);
+            });
+    } else if (type === "select" || type === "data-select") {
+        input = document.createElement("select");
+        const emptyOption = document.createElement("option");
+        emptyOption.value = "";
+        emptyOption.textContent = type === "data-select" ? "Select..." : "Choose...";
+        input.append(emptyOption);
+        let items = choices || [];
+        if (type === "data-select") {
+            items = choices === "students"
+                ? state.students.map(item => [item.student_id, `${item.name} (${item.student_id})`])
+                : choices === "teachers"
+                    ? state.teachers
+                        .filter(item => !state.dialogFaculty
+                            || item.username === record?.[key]
+                            || String(item.faculty || "").trim().toLocaleLowerCase()
+                                === state.dialogFaculty.toLocaleLowerCase())
+                        .map(item => [item.username, `${item.name} (${item.username})`])
+                    : choices === "programs"
+                        ? state.programs
+                            .filter(program => state.page === "students" || isAdminProgramVisible(program))
+                            .map(item => [item, item])
+                        : state.exams.map(item => [item.code, `${item.name} (${item.code})`]);
+        } else {
+            items = items.map(item => [item, item]);
+        }
+        items.forEach(([value, text]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = text;
+            input.append(option);
+        });
+    } else {
+        input = document.createElement("input");
+        input.type = type === "teacher" ? "text" : type;
+        if (type === "teacher") {
+            const datalist = document.createElement("datalist");
+            datalist.id = `${id}-options`;
+            input.setAttribute("list", datalist.id);
+            state.teachers
+                .filter(teacher => !state.dialogFaculty
+                    || String(teacher.faculty || "").trim().toLocaleLowerCase()
+                        === state.dialogFaculty.toLocaleLowerCase())
+                .forEach(teacher => {
+                const option = document.createElement("option");
+                option.value = teacher.name || teacher.username;
+                option.label = `${teacher.name || teacher.username} · ${teacher.subject || "No subject set"}`;
+                datalist.append(option);
+            });
+            container.append(labelElement, input, datalist);
+        }
+    }
+    input.id = id;
+    input.name = key;
+    const recordValue = isEdit ? (record?.[key] ?? "") : "";
+    if (type === "data-select" && choices === "programs" && isEdit) {
+        const selected = Array.from(input.options).find(option =>
+            option.value.trim().toLocaleLowerCase() === String(recordValue).trim().toLocaleLowerCase()
+        );
+        input.value = selected ? selected.value : "";
+    } else {
+        input.value = recordValue;
+    }
+    input.required = Boolean(required && (!isEdit || type !== "password"));
+    if (type === "password") {
+        input.autocomplete = "new-password";
+        input.minLength = 8;
+        if (isEdit) input.placeholder = "Leave blank to keep current password";
+    }
+    if (type === "number") {
+        input.min = "0";
+        input.max = "100";
+        input.step = "0.1";
+    }
+    if (type !== "teacher") container.append(labelElement, input);
+    form.append(container);
+}
+
+async function openRecordDialog(page, record = null, fixedFaculty = "") {
+    const config = configs[page];
+    if (page === "students" || page === "faculty" || page === "curriculum" || page === "exams") {
+        try {
+            state.programs = await requestJson("/api/curriculum/programs");
+            if (page === "curriculum") state.teachers = await requestJson("/api/admin/teachers");
+        } catch (error) {
+            showNotice(error.message, "error");
+            return;
+        }
+    }
+    if (page === "timetable") {
+        try {
+            [state.programs, state.teachers, state.curriculum] = await Promise.all([
+                requestJson("/api/curriculum/programs"),
+                requestJson("/api/admin/teachers"),
+                requestJson("/api/admin/curriculum")
+            ]);
+        } catch (error) {
+            showNotice(error.message, "error");
+            return;
+        }
+    } else if (page === "teacherAttendance") {
+        try {
+            state.teachers = await requestJson("/api/admin/teachers");
+        } catch (error) {
+            showNotice(error.message, "error");
+            return;
+        }
+    }
+    if (page === "results" && (!state.students.length || !state.exams.length)) {
+        try {
+            [state.students, state.exams] = await Promise.all([
+                requestJson("/api/admin/students"), requestJson("/api/admin/exams")
+            ]);
+        } catch (error) {
+            showNotice(error.message, "error");
+            return;
+        }
+    }
+    state.editingId = record ? record[config.id] : null;
+    state.dialogPage = page;
+    state.dialogFaculty = fixedFaculty;
+    form.replaceChildren();
+    const fields = record ? config.edit : config.create;
+    fields.forEach(field => addField(field, record, Boolean(record)));
+    if (fixedFaculty && (page === "curriculum"
+        || (["faculty", "students", "exams", "timetable"].includes(page) && !record))) {
+        const fieldName = page === "curriculum" || ["exams", "timetable"].includes(page)
+            ? "program"
+            : page === "students" ? "course" : "faculty";
+        const facultyInput = form.elements.namedItem(fieldName);
+        const selectedOption = Array.from(facultyInput.options).find(option =>
+            option.value.toLocaleLowerCase() === fixedFaculty.toLocaleLowerCase()
+        );
+        if (!selectedOption) {
+            showNotice(`The ${fixedFaculty} faculty is not available in Admin.`, "error");
+            return;
+        }
+        Array.from(facultyInput.options).forEach(option => {
+            if (option !== selectedOption) option.remove();
+        });
+        facultyInput.value = selectedOption.value;
+    }
+    if (page === "faculty" && !record) {
+        const usernameInput = form.elements.namedItem("username");
+        const nameInput = form.elements.namedItem("name");
+        const facultyInput = form.elements.namedItem("faculty");
+        const passwordInput = form.elements.namedItem("password");
+        usernameInput.readOnly = true;
+        passwordInput.readOnly = true;
+        const updateCredentials = () => {
+            const credentials = teacherCredentialsForForm(nameInput.value, facultyInput.value);
+            usernameInput.value = credentials ? credentials.username : "";
+            passwordInput.value = credentials ? credentials.password : "";
+        };
+        nameInput.addEventListener("input", updateCredentials);
+        facultyInput.addEventListener("change", updateCredentials);
+        updateCredentials();
+    }
+    if (page === "curriculum") {
+        const teacherInput = form.elements.namedItem("teacher_username");
+        const professorInput = form.elements.namedItem("professor_name");
+        teacherInput.addEventListener("change", () => {
+            const teacher = state.teachers.find(item => item.username === teacherInput.value);
+            if (teacher) professorInput.value = teacher.name;
+        });
+    }
+    if (page === "timetable") {
+        const programInput = form.elements.namedItem("program");
+        const semesterInput = form.elements.namedItem("semester");
+        const subjectInput = form.elements.namedItem("subject");
+        const teacherInput = form.elements.namedItem("teacher");
+        if (!record && fixedFaculty) semesterInput.value = "1";
+        const refreshSubjects = preserveSelection => {
+            const selectedSubject = preserveSelection ? subjectInput.value : "";
+            const selectedProgram = programInput.value.toLocaleLowerCase();
+            const selectedSemester = Number(semesterInput.value);
+            subjectInput.replaceChildren();
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "Choose...";
+            subjectInput.append(placeholder);
+            state.curriculum
+                .filter(item => item.program.toLocaleLowerCase() === selectedProgram
+                    && Number(item.semester) === selectedSemester)
+                .forEach(item => {
+                const option = document.createElement("option");
+                option.value = item.subject;
+                option.textContent = `${item.course_code ? `${item.course_code} · ` : ""}${item.subject}`;
+                subjectInput.append(option);
+            });
+            subjectInput.value = selectedSubject;
+        };
+        const fillTeacherForSubject = () => {
+            const selectedCourse = state.curriculum.find(item =>
+                item.program.toLocaleLowerCase() === programInput.value.toLocaleLowerCase()
+                && Number(item.semester) === Number(semesterInput.value)
+                && item.subject === subjectInput.value
+            );
+            teacherInput.value = selectedCourse && selectedCourse.professor !== "Unassigned"
+                ? selectedCourse.professor
+                : "";
+        };
+        programInput.addEventListener("change", () => {
+            refreshSubjects(false);
+            teacherInput.value = "";
+        });
+        semesterInput.addEventListener("change", () => {
+            refreshSubjects(false);
+            teacherInput.value = "";
+        });
+        subjectInput.addEventListener("change", fillTeacherForSubject);
+        refreshSubjects(true);
+    }
+    if (record && page === "students") state.editingId = record.student_id;
+    if (record && page === "faculty") state.editingId = record.username;
+    const hint = document.createElement("p");
+    hint.className = "form-hint";
+    if (fixedFaculty && page === "students") {
+        hint.textContent = `This student will be added to ${fixedFaculty}. Student ID is generated automatically.`;
+    } else if (fixedFaculty && page === "exams") {
+        hint.textContent = `This examination will be listed for ${fixedFaculty} students.`;
+    } else if (fixedFaculty && page === "timetable") {
+        hint.textContent = `This class will be added to the ${fixedFaculty} timetable.`;
+    } else if (page === "faculty" && !record && fixedFaculty) {
+        hint.textContent = `This form adds a ${fixedFaculty} teacher with generated login details.`;
+    } else if (page === "faculty" && !record) {
+        hint.textContent = "Teacher IDs and initial passwords are generated from the faculty and teacher name.";
+    } else if (fixedFaculty && page === "faculty") {
+        hint.textContent = `This form adds a teacher specifically to ${fixedFaculty}.`;
+    } else if (fixedFaculty && page === "curriculum") {
+        hint.textContent = `This course stays in the ${fixedFaculty} faculty.`;
+    } else if (record && ["students", "faculty"].includes(page)) {
+        hint.textContent = "Leave the password empty to retain the current password.";
+    } else if (page === "students") {
+        hint.textContent = "Student ID is generated automatically from the selected faculty.";
+    } else if (page === "timetable") {
+        hint.textContent = "Choose a faculty and semester, then select one of its curriculum subjects.";
+    }
+    form.append(hint);
+    const actions = document.createElement("div");
+    actions.className = "form-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "secondary";
+    cancel.textContent = "Cancel";
+    cancel.addEventListener("click", () => dialog.close());
+    const save = document.createElement("button");
+    save.type = "submit";
+    save.className = "primary";
+    save.textContent = record ? "Save changes" : "Create";
+    actions.append(cancel, save);
+    form.append(actions);
+    if (record && page === "curriculum") {
+        document.getElementById("dialogTitle").textContent = `Edit ${fixedFaculty} course`;
+    } else if (record) {
+        document.getElementById("dialogTitle").textContent = `Edit ${pages[page].title.toLowerCase()}`;
+    } else if (fixedFaculty && page === "students") {
+        document.getElementById("dialogTitle").textContent = `Add ${fixedFaculty} student`;
+    } else if (fixedFaculty && page === "exams") {
+        document.getElementById("dialogTitle").textContent = `Add ${fixedFaculty} examination`;
+    } else if (fixedFaculty && page === "timetable") {
+        document.getElementById("dialogTitle").textContent = `Add ${fixedFaculty} timetable`;
+    } else if (fixedFaculty && page === "faculty") {
+        document.getElementById("dialogTitle").textContent = `Add ${fixedFaculty} teacher`;
+    } else if (fixedFaculty && page === "curriculum") {
+        document.getElementById("dialogTitle").textContent = `Add ${fixedFaculty} course`;
+    } else {
+        document.getElementById("dialogTitle").textContent = config.addLabel;
+    }
+    dialog.showModal();
+}
+
+async function loadTable(page) {
+    const config = configs[page];
+    if (page === "students") {
+        [state.students, state.programs] = await Promise.all([
+            requestJson(config.endpoint),
+            requestJson("/api/curriculum/programs")
+        ]);
+        renderStudentManagement();
+        return;
+    }
+    if (page === "exams") {
+        [state.records, state.programs] = await Promise.all([
+            requestJson(config.endpoint),
+            requestJson("/api/curriculum/programs")
+        ]);
+        renderExamManagement();
+        return;
+    }
+    if (page === "faculty") {
+        [state.teachers, state.programs, state.curriculum] = await Promise.all([
+            requestJson(config.endpoint),
+            requestJson("/api/curriculum/programs"),
+            requestJson("/api/admin/curriculum")
+        ]);
+        renderFacultyManagement();
+        return;
+    }
+    if (page === "timetable") {
+        [state.records, state.curriculum, state.programs] = await Promise.all([
+            requestJson(config.endpoint),
+            requestJson("/api/admin/curriculum"),
+            requestJson("/api/curriculum/programs")
+        ]);
+        state.records = state.records.filter(record => isAdminProgramVisible(record.program));
+        renderTimetableManagement(state.records);
+        return;
+    }
+    if (page === "curriculum") {
+        [state.curriculum, state.programs] = await Promise.all([
+            requestJson(config.endpoint),
+            requestJson("/api/curriculum/programs")
+        ]);
+        renderCurriculumCatalog(state.curriculum);
+        return;
+    }
+    if (page === "teacherAttendance") {
+        [state.records, state.teachers] = await Promise.all([
+            requestJson(config.endpoint),
+            requestJson("/api/admin/teachers")
+        ]);
+        renderTeacherAttendanceManagement(state.records);
+        return;
+    } else {
+        state.records = await requestJson(config.endpoint);
+    }
+    if (page === "results") {
+        [state.students, state.exams] = await Promise.all([
+            requestJson("/api/admin/students"), requestJson("/api/admin/exams")
+        ]);
+    }
+    renderTable(page, state.records);
+}
+
+async function renderSettings() {
+    const settings = await requestJson("/api/admin/settings");
+    const panel = document.createElement("section");
+    panel.className = "panel";
+    const formElement = document.createElement("form");
+    formElement.className = "settings-form";
+    const fields = [
+        ["institution_name", "Institution name", "text"],
+        ["academic_year", "Academic year", "text"]
+    ];
+    fields.forEach(([key, label, type]) => {
+        const field = document.createElement("label");
+        field.textContent = label;
+        const input = document.createElement("input");
+        input.type = type;
+        input.name = key;
+        input.value = settings[key] || "";
+        input.maxLength = key === "academic_year" ? 20 : 100;
+        field.append(input);
+        formElement.append(field);
+    });
+    const button = document.createElement("button");
+    button.className = "primary";
+    button.textContent = "Save settings";
+    formElement.append(button);
+    formElement.addEventListener("submit", async event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(formElement));
+        try {
+            const result = await requestJson("/api/admin/settings", { method: "PUT", body: JSON.stringify(data) });
+            showNotice(result.message);
+        } catch (error) {
+            showNotice(error.message, "error");
+        }
+    });
+    panel.append(formElement);
+    pageContent.replaceChildren(panel);
+}
+
+async function loadPage(page) {
+    pageContent.replaceChildren();
+    try {
+        if (page === "overview") await renderOverview();
+        else if (configs[page]) await loadTable(page);
+        else if (page === "settings") await renderSettings();
+    } catch (error) {
+        if (error.message.includes("Admin access required") || error.message.includes("Please log in")) {
+            window.location.href = "/login";
+            return;
+        }
+        showNotice(error.message, "error");
+    }
+}
+
+async function deleteRecord(page, record) {
+    const config = configs[page];
+    const destructiveWarning = page === "students"
+        ? " Related registrations, attendance, results, and feedback will also be deleted."
+        : page === "exams"
+            ? " Related registrations and results will also be deleted."
+            : page === "curriculum"
+                ? " Any linked weekly timetable entries will also be deleted."
+            : "";
+    if (!window.confirm(`Delete this ${pages[page].title.toLowerCase()} record?${destructiveWarning}`)) return;
+    try {
+        const result = await requestJson(`${config.endpoint}/${encodeURIComponent(record[config.id])}`, { method: "DELETE" });
+        showNotice(result.message);
+        await loadPage(page === "curriculum" ? state.page : page);
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+}
+
+async function updateLeaveRequestStatus(record, status) {
+    try {
+        const result = await requestJson(`/api/admin/leave-requests/${encodeURIComponent(record.id)}`, {
+            method: "PUT",
+            body: JSON.stringify({ status })
+        });
+        showNotice(result.message);
+        await loadPage("leave");
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+}
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const dialogPage = state.dialogPage || state.page;
+    const config = configs[dialogPage];
+    const data = Object.fromEntries(new FormData(form));
+    const editing = state.editingId !== null;
+    const url = editing
+        ? `${config.endpoint}/${encodeURIComponent(state.editingId)}`
+        : config.endpoint;
+    try {
+        const result = await requestJson(url, {
+            method: editing ? "PUT" : "POST",
+            body: JSON.stringify(data)
+        });
+        dialog.close();
+        state.dialogPage = null;
+        const noticeMessage = result.credentials
+            ? `${result.message} Login ID: ${result.credentials.username} · Initial password: ${result.credentials.password}`
+            : result.message;
+        showNotice(noticeMessage);
+        await loadPage(state.page);
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+});
+
+document.getElementById("adminNav").addEventListener("click", event => {
+    const button = event.target.closest("button[data-page]");
+    if (button) setCurrentPage(button.dataset.page);
+});
+document.getElementById("addButton").addEventListener("click", () => openRecordDialog(state.page));
+document.getElementById("closeDialog").addEventListener("click", () => dialog.close());
+document.getElementById("logoutButton").addEventListener("click", async () => {
+    try {
+        await requestJson("/api/logout", { method: "POST" });
+        window.location.href = "/login";
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+});
+
+if (window.location.protocol === "file:") {
+    window.location.replace("http://127.0.0.1:5000/admin");
+} else {
+    setCurrentPage("overview");
+}
+</script>
+</body>
+</html>

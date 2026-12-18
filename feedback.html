@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXAMORA | Student Feedback</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #080d20, #24144f, #14213d);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    color: white;
+}
+
+.feedback-container {
+    width: 100%;
+    max-width: 650px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px;
+    padding: 35px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    animation: appear 0.7s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.logo {
+    text-align: center;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: #a78bfa;
+}
+
+.logo span {
+    color: #60a5fa;
+}
+
+.subtitle {
+    text-align: center;
+    color: #cbd5e1;
+    margin: 10px 0 28px;
+    font-size: 14px;
+}
+
+h2 {
+    text-align: center;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.description {
+    text-align: center;
+    color: #cbd5e1;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+.form-group {
+    margin-bottom: 19px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    color: white;
+    outline: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(71, 12, 210, 0.15);
+}
+
+input::placeholder, textarea::placeholder {
+    color: #aab3c5;
+}
+
+select option {
+    background: #14213d;
+    color: white;
+}
+
+textarea {
+    min-height: 115px;
+    resize: vertical;
+}
+
+.stars {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.stars button {
+    background: none;
+    border: none;
+    font-size: 36px;
+    color: #64748b;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.stars button:hover,
+.stars button.active {
+    color: #facc15;
+    transform: scale(1.15);
+}
+
+.rating-text {
+    text-align: center;
+    color: #cbd5e1;
+    font-size: 13px;
+    min-height: 20px;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 11px;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    background: linear-gradient(90deg, #7c3aed, #2563eb);
+    transition: 0.3s;
+}
+
+.submit-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(124,58,237,0.4);
+}
+
+.back-btn {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #c4b5fd;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-btn:hover {
+    color: white;
+}
+
+.success {
+    display: none;
+    text-align: center;
+    padding: 35px 10px;
+}
+
+.success-icon {
+    font-size: 65px;
+    margin-bottom: 15px;
+}
+
+.success p {
+    color: #cbd5e1;
+    line-height: 1.7;
+    margin-top: 12px;
+}
+
+@media(max-width: 500px) {
+    .feedback-container {
+        padding: 24px 18px;
+    }
+}
+</style>
+<link rel="stylesheet" href="/static/dark-mode.css">
+<script src="/static/dark-mode.js"></script>
+</head>
+
+<body>
+
+<div class="feedback-container">
+
+    <div id="feedbackContent">
+
+        <div class="logo">EXAM<span>ORA</span></div>
+        <p class="subtitle">Your exams. Your future. One platform.</p>
+
+        <h2>We Value Your Feedback 💜</h2>
+        <p class="description">
+            Help us improve your university exam experience.
+        </p>
+
+        <form id="feedbackForm">
+
+            <div class="form-group">
+                <label for="studentName">Student Name</label>
+                <input type="text" id="studentName"
+                       placeholder="Enter your full name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="studentEmail">Email Address</label>
+                <input type="email" id="studentEmail"
+                       placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label>How was your experience?</label>
+
+                <div class="stars" id="stars">
+                    <button type="button" data-rating="1">★</button>
+                    <button type="button" data-rating="2">★</button>
+                    <button type="button" data-rating="3">★</button>
+                    <button type="button" data-rating="4">★</button>
+                    <button type="button" data-rating="5">★</button>
+                </div>
+
+                <p class="rating-text" id="ratingText">
+                    Select your rating
+                </p>
+            </div>
+
+        
+
+            <div class="form-group">
+                <label for="comments">Your Suggestions</label>
+                <textarea id="comments"
+                    placeholder="Tell us what you liked or what we can improve..."
+                    required></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Submit Feedback →
+            </button>
+
+        </form>
+
+        <a href="/dashboard" class="back-btn">
+            ← Back to Home
+        </a>
+
+    </div>
+
+    <div class="success" id="successMessage">
+        <div class="success-icon">🎉</div>
+        <h2>Thank You!</h2>
+        <p>
+            Your feedback has been submitted successfully.
+            Your suggestions help us make EXAMORA better.
+        </p>
+        <p>Returning to home page in <span id="countdown">3</span> seconds...</p>
+    </div>
+
+</div>
+
+<script>
+let selectedRating = 0;
+const starButtons = document.querySelectorAll('.stars button');
+const ratingText = document.getElementById('ratingText');
+const ratingLabels = ['Poor','Fair','Good','Very Good','Excellent'];
+
+starButtons.forEach(button => {
+  button.addEventListener('click', function() {
+    selectedRating = Number(this.dataset.rating);
+    starButtons.forEach(star => star.classList.toggle('active', Number(star.dataset.rating) <= selectedRating));
+    ratingText.textContent = ratingLabels[selectedRating - 1];
+  });
+});
+
+(async function loadStudentDetails() {
+  const response = await fetch('/api/me');
+  if (response.status === 401) { window.location.href='/login'; return; }
+  if (response.ok) {
+    const student = await response.json();
+    document.getElementById('studentName').value = student.name || '';
+    document.getElementById('studentEmail').value = student.email || '';
+  }
+})();
+
+document.getElementById('feedbackForm').addEventListener('submit', async function(event) {
+  event.preventDefault();
+  if (selectedRating === 0) { alert('Please select a star rating.'); return; }
+  const comments = document.getElementById('comments').value.trim();
+  try {
+    const response = await fetch('/api/feedback', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({rating:selectedRating, comments})
+    });
+    const result = await response.json();
+    if (!response.ok) { alert(result.message || 'Could not submit feedback.'); return; }
+    document.getElementById('feedbackContent').style.display='none';
+    document.getElementById('successMessage').style.display='block';
+    let seconds = 3;
+    const timer = setInterval(() => {
+      seconds--;
+      document.getElementById('countdown').textContent = seconds;
+      if (seconds <= 0) { clearInterval(timer); window.location.href='/dashboard'; }
+    }, 1000);
+  } catch (error) { alert('Unable to connect to the server.'); }
+});
+
+</script>
+
+</body>
+</html>

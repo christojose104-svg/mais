@@ -1,0 +1,22 @@
+services:
+  examora:
+    image: examora:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: examora
+    ports:
+      - "${EXAMORA_PORT:-5000}:5000"
+    environment:
+      EXAMORA_SECRET_KEY: "${EXAMORA_SECRET_KEY:-examora-internal-evaluation-only}"
+      EXAMORA_TEACHER_USERNAME: "${EXAMORA_TEACHER_USERNAME:-}"
+      EXAMORA_TEACHER_PASSWORD: "${EXAMORA_TEACHER_PASSWORD:-}"
+      EXAMORA_ADMIN_USERNAME: "${EXAMORA_ADMIN_USERNAME:-admin}"
+      EXAMORA_ADMIN_PASSWORD: "${EXAMORA_ADMIN_PASSWORD:-admin}"
+      EXAMORA_SESSION_COOKIE_SECURE: "${EXAMORA_SESSION_COOKIE_SECURE:-false}"
+    volumes:
+      - examora_data:/app/database
+    restart: unless-stopped
+
+volumes:
+  examora_data:

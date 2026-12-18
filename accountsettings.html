@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EXAMORA | Account Settings</title>
+  <link rel="stylesheet" href="/student_pages.css">
+  <script src="/student_pages.js" defer></script>
+<link rel="stylesheet" href="/static/dark-mode.css">
+<script src="/static/dark-mode.js"></script>
+</head>
+<body data-student-page="account">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon">🎓</span><span>EXAMORA</span></div>
+      <nav class="nav" aria-label="Student navigation">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/available_exam.html">Available exams</a>
+        <a href="/registrations.html">My registrations</a>
+        <a href="/assignments.html">Assignments</a>
+        <a href="/results.html">Results</a>
+        <a href="/studymaterials.html">Study materials</a>
+        <a href="/events.html">Events</a>
+        <a href="/attendance.html">Attendance</a>
+        <a href="/curriculum">Curriculum</a>
+        <a href="/timetable">Timetable</a>
+        <a href="/messages_chat.html">Messages / chat</a>
+        <a href="/complaints_support.html">Complaints &amp; support</a>
+        <a class="active" href="/accountsettings.html" aria-current="page">Account settings</a>
+        <a href="/feedback">Feedback</a>
+        <button id="logoutButton" type="button">Sign out</button>
+      </nav>
+      <div class="sidebar-note">Student Exam Registration</div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div><div class="eyebrow">Student workspace</div><h1>Account Settings</h1><p class="subtitle">Update your profile and password.</p></div>
+        <div class="user"><div class="avatar" id="avatar">ST</div><div class="user-name"><strong id="userLabel">Student</strong><div class="muted">Student account</div></div></div>
+      </header>
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      <section class="panel">
+        <h2>Profile information</h2>
+        <p class="muted">Update your contact details. Your faculty/program is managed by school staff.</p>
+        <form class="form-grid" id="profileForm">
+          <div class="field"><label for="profileName">Student name</label><input id="profileName" maxlength="100" required></div>
+          <div class="field"><label for="profileEmail">Email address</label><input id="profileEmail" type="email" maxlength="150"></div>
+          <div class="field"><label for="profileCourse">Faculty / program</label><input id="profileCourse" maxlength="100" readonly></div>
+          <div class="field"><label for="profileId">Student ID</label><input id="profileId" disabled></div>
+          <div><button class="primary" type="submit">Save profile</button></div>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Change password</h2>
+        <p class="muted">Enter your current password before choosing a new one.</p>
+        <form class="form-grid" id="passwordForm">
+          <div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" required></div>
+          <div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+          <div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+          <div><button class="primary" type="submit">Update password</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

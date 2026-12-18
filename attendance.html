@@ -1,0 +1,687 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXAMORA | Attendance Register</title>
+
+<style>
+:root {
+    color-scheme: light;
+    --ink: #172923;
+    --muted: #64736d;
+    --paper: #f3f6f2;
+    --line: #dce5dd;
+    --green: #17684f;
+    --green-dark: #122a25;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+header {
+    background: linear-gradient(110deg,var(--green-dark),var(--green));
+    color: white;
+    padding: 20px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+header a, .logout {
+    color: white;
+    text-decoration: none;
+    background: #ffffff25;
+    padding: 11px 16px;
+    border-radius: 8px;
+}
+
+.logout {
+    border: none;
+    cursor: pointer;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+.welcome {
+    background: linear-gradient(110deg,var(--green-dark),var(--green));
+    color: white;
+    padding: 30px;
+    border-radius: 17px;
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    color: #dce9e1;
+}
+
+.student-info {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card, .panel {
+    background: white;
+    padding: 23px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #00000008;
+}
+
+.card h3 {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.card strong {
+    font-size: 30px;
+    color: var(--green);
+}
+
+.panel {
+    margin-bottom: 22px;
+}
+
+.panel h2 {
+    margin-bottom: 18px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 15px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+button {
+    padding: 11px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.primary {
+    background: var(--green);
+    color: white;
+}
+
+.present {
+    background: #e5f8ed;
+    color: #168653;
+}
+
+.absent {
+    background: #fff0f0;
+    color: #d94848;
+}
+
+.delete {
+    background: #d94848;
+    color: white;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+th, td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf1ed;
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    color: var(--muted);
+    background: #f8faf8;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.status {
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status.Present {
+    background: #e5f8ed;
+    color: #168653;
+}
+
+.status.Absent {
+    background: #fff0f0;
+    color: #d94848;
+}
+
+.progress {
+    height: 13px;
+    background: #e8f1eb;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg,var(--green-dark),var(--green));
+    transition: .3s;
+}
+
+.message {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #168653;
+}
+
+.warning {
+    color: #d94848;
+}
+
+.today {
+    background: #e8f1eb;
+    padding: 13px;
+    border-radius: 9px;
+    margin-bottom: 18px;
+    color: var(--green);
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+}
+
+@media(max-width:800px) {
+    .stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:480px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 18px;
+    }
+
+    .container {
+        padding: 18px 12px;
+    }
+
+    .header-right {
+        flex-wrap: wrap;
+    }
+}
+</style>
+<link rel="stylesheet" href="/static/dark-mode.css">
+<script src="/static/dark-mode.js"></script>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🎓 EXAMORA</div>
+
+    <div class="header-right">
+        <a id="backLink" href="/teachers.html">← Students</a>
+        <button class="logout" onclick="logout()">Log out</button>
+    </div>
+</header>
+
+<div class="container">
+
+    <section class="welcome">
+        <h1 id="pageTitle">Attendance Register</h1>
+        <p id="pageDescription">Review student records and mark attendance for each class.</p>
+    </section>
+
+    <section class="stats">
+
+        <div class="card">
+            <h3>Total Records</h3>
+            <strong id="total">0</strong>
+        </div>
+
+        <div class="card">
+            <h3>✅ Present</h3>
+            <strong id="presentCount">0</strong>
+        </div>
+
+        <div class="card">
+            <h3>❌ Absent</h3>
+            <strong id="absentCount">0</strong>
+        </div>
+
+        <div class="card">
+            <h3 id="studentCountLabel">Students Recorded</h3>
+            <strong id="studentCount">0</strong>
+        </div>
+
+    </section>
+
+    <section class="panel" id="markAttendancePanel">
+
+        <h2>Mark attendance</h2>
+
+        <form id="attendanceForm">
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="semesterSelect">Semester</label>
+                    <select id="semesterSelect" required disabled>
+                        <option value="">Select a semester</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentSelect">Student</label>
+                    <select id="studentSelect" required>
+                        <option value="">Select a student</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <select id="subject" required>
+                        <option value="">Select Subject</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="recordDate">Class date (scheduled days only)</label>
+                    <input id="recordDate" type="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="room">Classroom</label>
+                    <input id="room" placeholder="Example: Hall A" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Attendance Status</label>
+                    <select id="status" required>
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button class="primary" type="submit">
+                Save attendance
+            </button>
+
+            <p id="formMessage" class="message"></p>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2 id="recordsTitle">All attendance records</h2>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th id="studentNameColumn">Student</th>
+                        <th id="studentIdColumn">Student ID</th>
+                        <th>Subject</th>
+                        <th>Date</th>
+                        <th>Classroom</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="records"></tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+<footer id="pageFooter">© 2026 EXAMORA | Teacher Workspace</footer>
+
+<script>
+let students = [];
+let attendance = [];
+let userRole = null;
+let allowedClassDaysBySubject = {};
+let teacherTimetable = [];
+let teacherSubjects = [];
+const recordsBody = document.getElementById('records');
+const formMessage = document.getElementById('formMessage');
+
+function showMessage(message, isError = false) {
+    formMessage.textContent = message;
+    formMessage.className = isError ? 'message warning' : 'message';
+}
+
+function subjectMatches(actual, assigned) {
+    const normalize = value => String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const actualSubject = normalize(actual);
+    const assignedSubject = normalize(assigned);
+    return actualSubject === assignedSubject || actualSubject.startsWith(`${assignedSubject} `);
+}
+
+async function requestJson(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+    });
+    if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Teacher access required.');
+    }
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message || 'The request could not be completed.');
+    return result;
+}
+
+function renderRecords() {
+    const isTeacher = userRole === 'teacher';
+    document.getElementById('studentNameColumn').hidden = !isTeacher;
+    document.getElementById('studentIdColumn').hidden = !isTeacher;
+    const present = attendance.filter(item => item.status === 'Present').length;
+    const absent = attendance.filter(item => item.status === 'Absent').length;
+    document.getElementById('total').textContent = attendance.length;
+    document.getElementById('presentCount').textContent = present;
+    document.getElementById('absentCount').textContent = absent;
+    if (userRole === 'student') {
+        document.getElementById('studentCountLabel').textContent = 'Attendance rate';
+        document.getElementById('studentCount').textContent = attendance.length
+            ? `${Math.round(present / attendance.length * 100)}%`
+            : '0%';
+    } else {
+        document.getElementById('studentCountLabel').textContent = 'Students Recorded';
+        document.getElementById('studentCount').textContent = new Set(attendance.map(item => item.student_id)).size;
+    }
+    recordsBody.replaceChildren();
+
+    if (!attendance.length) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = isTeacher ? 6 : 4;
+        cell.textContent = 'No attendance records yet.';
+        cell.style.textAlign = 'center';
+        cell.style.padding = '25px';
+        row.append(cell);
+        recordsBody.append(row);
+        return;
+    }
+
+    for (const item of attendance) {
+        const row = document.createElement('tr');
+        const values = isTeacher
+            ? [item.student_name, item.student_id, item.subject, item.date, item.room]
+            : [item.subject, item.date, item.room];
+        for (const value of values) {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            row.append(cell);
+        }
+        const statusCell = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = `status ${item.status}`;
+        badge.textContent = item.status;
+        statusCell.append(badge);
+        row.append(statusCell);
+        recordsBody.append(row);
+    }
+}
+
+async function loadAttendance() {
+    let hasScheduledSubjects = false;
+    try {
+        const sessionResponse = await fetch('/api/session');
+        if (sessionResponse.ok) {
+            userRole = (await sessionResponse.json()).role;
+        } else {
+            const profileResponse = await fetch('/api/me');
+            if (profileResponse.ok) {
+                userRole = 'student';
+            } else {
+                userRole = 'teacher';
+            }
+        }
+        const isTeacher = userRole === 'teacher';
+        document.title = isTeacher ? 'EXAMORA | Attendance Register' : 'EXAMORA | My Attendance';
+        document.getElementById('pageFooter').textContent = isTeacher
+            ? '© 2026 EXAMORA | Teacher Workspace'
+            : '© 2026 EXAMORA | Student Portal';
+        document.getElementById('backLink').href = isTeacher ? '/teachers.html' : '/dashboard';
+        document.getElementById('backLink').textContent = isTeacher ? '← Students' : '← Dashboard';
+        document.getElementById('pageTitle').textContent = isTeacher ? 'Attendance Register' : 'My Attendance';
+        document.getElementById('pageDescription').textContent = isTeacher
+            ? 'Review student records and mark attendance for your assigned subjects.'
+            : 'View attendance recorded for your classes.';
+        document.getElementById('markAttendancePanel').hidden = !isTeacher;
+        document.getElementById('recordsTitle').textContent = isTeacher ? 'Subject attendance records' : 'My attendance records';
+
+        if (isTeacher) {
+            const [profile, studentRecords, timetable] = await Promise.all([
+                requestJson('/api/teacher/profile'),
+                requestJson('/api/teacher/students'),
+                requestJson('/api/teacher/timetable')
+            ]);
+            students = studentRecords;
+            const selector = document.getElementById('studentSelect');
+            selector.replaceChildren(new Option('Select a student', ''));
+            for (const student of students) {
+                selector.add(new Option(`${student.name} (${student.student_id})`, student.student_id));
+            }
+
+            teacherSubjects = profile.assigned_subjects?.length
+                ? profile.assigned_subjects
+                : profile.subject ? [profile.subject] : [];
+            teacherTimetable = timetable;
+            const semesterSelector = document.getElementById('semesterSelect');
+            semesterSelector.replaceChildren(new Option('Select a semester', ''));
+            const scheduledSemesters = [...new Set(timetable
+                .filter(entry => teacherSubjects.some(subject => subjectMatches(entry.subject, subject)))
+                .map(entry => Number(entry.semester))
+                .filter(semester => Number.isInteger(semester) && semester >= 1 && semester <= 4))]
+                .sort((left, right) => left - right);
+            scheduledSemesters.forEach(semester => {
+                semesterSelector.add(new Option(`Semester ${semester}`, String(semester)));
+            });
+            semesterSelector.disabled = scheduledSemesters.length === 0;
+            const subjectSelector = document.getElementById('subject');
+            subjectSelector.replaceChildren(new Option('Select Subject', ''));
+            allowedClassDaysBySubject = {};
+            const refreshAttendanceSubjects = () => {
+                const semester = Number(semesterSelector.value);
+                subjectSelector.replaceChildren(new Option('Select Subject', ''));
+                allowedClassDaysBySubject = {};
+                teacherSubjects.forEach(subject => {
+                    const classDays = [...new Set(teacherTimetable
+                        .filter(entry => Number(entry.semester) === semester
+                            && subjectMatches(entry.subject, subject))
+                        .map(entry => entry.day))];
+                    if (classDays.length) {
+                        allowedClassDaysBySubject[subject] = classDays;
+                        subjectSelector.add(new Option(subject, subject));
+                    }
+                });
+                hasScheduledSubjects = subjectSelector.options.length > 1;
+                subjectSelector.disabled = !hasScheduledSubjects;
+                if (hasScheduledSubjects) {
+                    subjectSelector.value = subjectSelector.options[1].value;
+                    setDefaultDate();
+                } else {
+                    document.getElementById('recordDate').value = '';
+                }
+            }
+            semesterSelector.onchange = refreshAttendanceSubjects;
+            subjectSelector.onchange = setDefaultDate;
+            if (scheduledSemesters.length) {
+                semesterSelector.value = String(scheduledSemesters[0]);
+                refreshAttendanceSubjects();
+            }
+        }
+        attendance = await requestJson('/api/attendance');
+        renderRecords();
+        if (isTeacher && hasScheduledSubjects) {
+            setDefaultDate();
+        } else if (isTeacher) {
+            showMessage('Students are available, but a weekday timetable must be added for a semester before attendance can be recorded.', true);
+        }
+    } catch (error) {
+        if (error.message !== 'Teacher access required.') showMessage(error.message, true);
+    }
+}
+
+function setDefaultDate() {
+    const now = new Date();
+    const classDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const allowedClassDays = allowedClassDaysBySubject[document.getElementById('subject').value] || [];
+    document.getElementById('recordDate').setAttribute(
+        'aria-label',
+        `Class date. Scheduled days: ${allowedClassDays.join(', ')}`
+    );
+    if (userRole === 'teacher' && allowedClassDays.length) {
+        while (!allowedClassDays.includes(classDate.toLocaleDateString('en-US', {weekday: 'long'}))) {
+            classDate.setDate(classDate.getDate() + 1);
+        }
+    }
+    const localDate = [
+        classDate.getFullYear(),
+        String(classDate.getMonth() + 1).padStart(2, '0'),
+        String(classDate.getDate()).padStart(2, '0')
+    ].join('-');
+    const dateInput = document.getElementById('recordDate');
+    dateInput.value = localDate;
+    updateDateValidity();
+}
+
+function updateDateValidity() {
+    const dateInput = document.getElementById('recordDate');
+    const allowedClassDays = allowedClassDaysBySubject[document.getElementById('subject').value] || [];
+    if (userRole !== 'teacher' || !dateInput.value || !allowedClassDays.length) {
+        dateInput.setCustomValidity('');
+        return;
+    }
+    const [year, month, day] = dateInput.value.split('-').map(Number);
+    const weekday = new Date(year, month - 1, day).toLocaleDateString('en-US', {weekday: 'long'});
+    dateInput.setCustomValidity(
+        allowedClassDays.includes(weekday)
+            ? ''
+            : `Choose a scheduled class date: ${allowedClassDays.join(', ')}.`
+    );
+}
+
+document.getElementById('recordDate').addEventListener('change', updateDateValidity);
+document.getElementById('recordDate').addEventListener('input', updateDateValidity);
+document.getElementById('attendanceForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    updateDateValidity();
+    if (!document.getElementById('attendanceForm').reportValidity()) return;
+    const payload = {
+        studentId: document.getElementById('studentSelect').value,
+        subject: document.getElementById('subject').value,
+        date: document.getElementById('recordDate').value,
+        room: document.getElementById('room').value.trim(),
+        status: document.getElementById('status').value
+    };
+    try {
+        const result = await requestJson('/api/attendance', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+        showMessage(result.message);
+        event.target.reset();
+        await loadAttendance();
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+});
+
+async function logout() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/login';
+}
+
+setDefaultDate();
+loadAttendance();
+
+</script>
+
+</body>
+</html>

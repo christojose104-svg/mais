@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173c32">
+<title>EXAMORA | Stay focused. Stay positive. Never give up.</title>
+<style>
+:root {
+    color-scheme: light;
+    --forest: #173c32;
+    --forest-deep: #102b25;
+    --leaf: #a7d2a4;
+    --sun: #f0bf58;
+    --coral: #d66b50;
+    --paper: #f4f6ef;
+    --ink: #182b25;
+    --muted: #65756c;
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; background: var(--paper); color: var(--ink); }
+a { color: inherit; }
+
+.hero {
+    position: relative;
+    min-height: 700px;
+    height: min(790px, 84vh);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    isolation: isolate;
+    color: white;
+    background: var(--forest-deep);
+}
+
+.hero::before, .hero::after { position: absolute; inset: 0; content: ""; z-index: -1; }
+.hero::before {
+    background-image: linear-gradient(90deg, rgba(13, 36, 30, .88) 0%, rgba(13, 36, 30, .62) 49%, rgba(13, 36, 30, .12) 100%), url("https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=2200&q=85");
+    background-size: cover;
+    background-position: center 48%;
+    transform: scale(1.02);
+    animation: reveal 1.1s ease-out both;
+}
+.hero::after { background: linear-gradient(0deg, rgba(14, 38, 31, .62), transparent 34%); }
+
+header {
+    width: min(1280px, calc(100% - 64px));
+    margin: 0 auto;
+    min-height: 86px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,.26);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 800; letter-spacing: 1.5px; }
+.brand-mark {
+    width: 34px;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: var(--sun);
+    color: var(--forest-deep);
+    font-family: Georgia, serif;
+    font-size: 21px;
+    letter-spacing: 0;
+}
+.header-note { color: rgba(255,255,255,.76); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+
+.hero-content {
+    width: min(1280px, calc(100% - 64px));
+    margin: auto;
+    padding: 48px 0 86px;
+    animation: rise .75s .12s both;
+}
+.eyebrow { margin: 0 0 22px; color: var(--leaf); font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+h1 {
+    max-width: 770px;
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(56px, 7.4vw, 104px);
+    font-weight: 400;
+    line-height: .96;
+}
+.hero-copy { max-width: 465px; margin: 25px 0 30px; color: rgba(255,255,255,.84); font-size: 17px; line-height: 1.65; }
+.start-button {
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    gap: 27px;
+    padding: 0 19px;
+    border-radius: 3px;
+    background: var(--sun);
+    color: var(--forest-deep);
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background .18s ease, transform .18s ease;
+}
+.start-button:hover { background: #f6d17d; transform: translateY(-2px); }
+.start-button span { font-size: 20px; font-weight: 400; }
+
+.hero-quote {
+    position: absolute;
+    right: max(32px, calc((100vw - 1280px) / 2));
+    bottom: 42px;
+    max-width: 255px;
+    color: rgba(255,255,255,.86);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    font-style: italic;
+    line-height: 1.45;
+    text-align: right;
+}
+.hero-quote cite { display: block; margin-top: 9px; color: var(--leaf); font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 10px; font-style: normal; letter-spacing: 1.4px; text-transform: uppercase; }
+
+.overview { padding: 76px 32px 78px; background: var(--paper); }
+.overview-inner { width: min(1180px, 100%); margin: 0 auto; }
+.overview-heading { display: grid; grid-template-columns: 1fr 1fr; gap: 54px; align-items: end; padding-bottom: 34px; }
+.section-label { margin: 0 0 13px; color: var(--coral); font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; }
+h2 { max-width: 520px; margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 42px; font-weight: 400; line-height: 1.08; }
+.overview-quote { max-width: 440px; justify-self: end; margin: 0; color: var(--muted); font-family: Georgia, "Times New Roman", serif; font-size: 20px; line-height: 1.5; }
+.overview-quote cite { display: block; margin-top: 12px; color: var(--forest); font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 11px; font-style: normal; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+
+.features { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid #d5ded5; }
+.feature { min-height: 144px; padding: 22px 22px 0 0; }
+.feature + .feature { border-left: 1px solid #d5ded5; padding-left: 22px; }
+.feature { color: inherit; text-decoration: none; transition: background .16s ease; }
+.feature:hover h3 { color: var(--coral); }
+.feature:focus-visible { outline: 2px solid var(--coral); outline-offset: 4px; }
+.feature-number { color: var(--coral); font-size: 11px; font-weight: 800; letter-spacing: 1px; }
+.feature h3 { margin: 13px 0 7px; color: var(--forest); font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-weight: 400; }
+.feature p { max-width: 230px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+footer { display: flex; justify-content: space-between; gap: 20px; padding: 20px max(32px, calc((100vw - 1180px) / 2)); background: var(--forest-deep); color: rgba(255,255,255,.68); font-size: 11px; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes reveal { from { opacity: .65; transform: scale(1.06); } to { opacity: 1; transform: scale(1.02); } }
+
+@media (max-width: 760px) {
+    .hero { min-height: 690px; height: 82svh; }
+    header, .hero-content { width: calc(100% - 40px); }
+    header { min-height: 70px; }
+    .header-note { font-size: 10px; }
+    .hero::before { background-image: linear-gradient(90deg, rgba(13,36,30,.88), rgba(13,36,30,.48)), url("https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1300&q=85"); background-position: 58% center; }
+    .hero-content { padding: 65px 0 125px; }
+    .eyebrow { margin-bottom: 18px; }
+    h1 { max-width: 560px; font-size: clamp(54px, 13vw, 82px); }
+    .hero-copy { max-width: 390px; margin-top: 20px; font-size: 15px; }
+    .hero-quote { right: 20px; bottom: 24px; max-width: 230px; font-size: 15px; }
+    .overview { padding: 52px 20px 46px; }
+    .overview-heading { grid-template-columns: 1fr; gap: 22px; padding-bottom: 27px; }
+    h2 { font-size: 35px; }
+    .overview-quote { justify-self: start; font-size: 18px; }
+    .features { grid-template-columns: repeat(2, 1fr); }
+    .feature { min-height: 130px; padding: 18px 14px 0 0; }
+    .feature + .feature { padding-left: 14px; }
+    .feature:nth-child(odd) { border-left: 0; padding-left: 0; }
+    footer { flex-direction: column; padding: 18px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<main>
+    <section class="hero" aria-labelledby="heroTitle">
+        <header>
+            <div class="brand"><span class="brand-mark" aria-hidden="true">E</span> EXAMORA</div>
+            <span class="header-note">Your academic companion</span>
+        </header>
+        <div class="hero-content">
+            <p class="eyebrow">A clearer way through exam season</p>
+            <h1 id="heroTitle">Stay focused. Stay positive. Never give up.</h1>
+            <p class="hero-copy">Keep exams, attendance, and your class schedule in one place, so you can focus on what comes next.</p>
+            <a class="start-button" href="/login">Get Started <span aria-hidden="true">→</span></a>
+        </div>
+        <blockquote class="hero-quote"><span id="heroQuote"></span><cite>An EXAMORA note</cite></blockquote>
+    </section>
+
+    <section class="overview" aria-labelledby="overviewTitle">
+        <div class="overview-inner">
+            <div class="overview-heading">
+                <div>
+                    <p class="section-label">One place to keep moving</p>
+                    <h2 id="overviewTitle">A little more focus. A lot less searching.</h2>
+                </div>
+                <blockquote class="overview-quote"><span id="overviewQuote"></span><cite>For your next study session</cite></blockquote>
+            </div>
+            <div class="features" aria-label="Student tools">
+                <a class="feature" href="/dashboard?section=exams">
+                    <span class="feature-number">01 / EXAMS</span>
+                    <h3>Know what is next</h3>
+                    <p>Keep exam dates, locations, and registration deadlines together.</p>
+                </a>
+                <a class="feature" href="/attendance.html">
+                    <span class="feature-number">02 / ATTENDANCE</span>
+                    <h3>See your progress</h3>
+                    <p>Check attendance recorded by your teacher, in one clear view.</p>
+                </a>
+                <a class="feature" href="/timetable">
+                    <span class="feature-number">03 / TIMETABLE</span>
+                    <h3>Find your rhythm</h3>
+                    <p>Look up the classes, rooms, and times that shape your week.</p>
+                </a>
+                <a class="feature" href="/dashboard?section=profile">
+                    <span class="feature-number">04 / PROFILE</span>
+                    <h3>Keep it current</h3>
+                    <p>Manage the student details connected to your account.</p>
+                </a>
+                <a class="feature" href="/feedback">
+                    <span class="feature-number">05 / FEEDBACK</span>
+                    <h3>Share your thoughts</h3>
+                    <p>Send feedback to help improve the student experience.</p>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+<footer>
+    <span>© 2026 EXAMORA</span>
+    <span>Plan well. Keep going.</span>
+</footer>
+<script>
+const quotes = [
+    'A good study plan gives tomorrow a little more room to breathe.',
+    'Your next exam is a date on the calendar, not a measure of your worth.',
+    'One clear hour can do more than an evening spent worrying about the whole week.',
+    'Take the chapter one page at a time; the semester will follow.',
+    'Believe in yourself. You are capable of more than you imagine.',
+    'Every class you show up for is a promise kept to your future self.'
+];
+
+for (let index = quotes.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [quotes[index], quotes[swapIndex]] = [quotes[swapIndex], quotes[index]];
+}
+
+document.getElementById('heroQuote').textContent = `“${quotes[0]}”`;
+document.getElementById('overviewQuote').textContent = `“${quotes[1]}”`;
+</script>
+</body>
+</html>
